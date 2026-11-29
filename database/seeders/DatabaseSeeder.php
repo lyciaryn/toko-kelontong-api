@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -11,15 +10,17 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Isi database dengan data dummy toko kelontong.
+     * Jalankan ulang dari nol: php artisan migrate:fresh --seed
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            MasterDataSeeder::class,
+            PenggunaSeeder::class,
+            ProdukSeeder::class,
+            TransaksiSeeder::class,
+            NotifikasiSeeder::class,
         ]);
     }
 }

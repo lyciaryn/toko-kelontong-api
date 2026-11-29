@@ -1,0 +1,284 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Toko Kelontong API",
+        "description": "Backend untuk aplikasi kasir toko kelontong. Login dulu lewat POST /api/auth/login, salin token-nya, lalu klik tombol Authorize.",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login dan dapatkan token API",
+                "operationId": "login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "kasir@toko.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password"
+                                    },
+                                    "nama_perangkat": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "Android Kasir"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Login berhasil."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string",
+                                                    "example": "1|AbCdEf..."
+                                                },
+                                                "token_type": {
+                                                    "type": "string",
+                                                    "example": "Bearer"
+                                                },
+                                                "pengguna": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id_pengguna": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "nama": {
+                                                            "type": "string",
+                                                            "example": "Kasir Utama"
+                                                        },
+                                                        "email": {
+                                                            "type": "string",
+                                                            "example": "kasir@toko.test"
+                                                        },
+                                                        "peran": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "pemilik",
+                                                                "kasir"
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Email atau password salah"
+                    },
+                    "403": {
+                        "description": "Akun nonaktif"
+                    },
+                    "422": {
+                        "description": "Input tidak valid"
+                    },
+                    "423": {
+                        "description": "Akun terkunci sementara karena terlalu sering gagal login"
+                    }
+                }
+            }
+        },
+        "/api/keranjang": {
+            "post": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Tambah produk ke keranjang kasir",
+                "description": "Cari produk lewat id_produk atau barcode (hasil scan). Kalau produk sudah ada di keranjang, qty-nya dijumlahkan. Qty desimal hanya boleh untuk satuan yang boleh_desimal (mis. kg, liter), dan total qty di keranjang tidak boleh melebihi stok.",
+                "operationId": "tambahKeKeranjang",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id_produk": {
+                                        "type": "integer",
+                                        "description": "Wajib jika barcode kosong",
+                                        "example": 8
+                                    },
+                                    "barcode": {
+                                        "type": "string",
+                                        "description": "Wajib jika id_produk kosong",
+                                        "nullable": true,
+                                        "example": null
+                                    },
+                                    "qty": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "minimum": 0,
+                                        "exclusiveMinimum": true,
+                                        "example": 2
+                                    }
+                                },
+                                "required": [
+                                    "qty"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Produk ditambahkan, isi keranjang terbaru dikembalikan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Mie Instan Goreng ditambahkan ke keranjang."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id_produk": {
+                                                                "type": "integer",
+                                                                "example": 8
+                                                            },
+                                                            "nama_produk": {
+                                                                "type": "string",
+                                                                "example": "Mie Instan Goreng"
+                                                            },
+                                                            "barcode": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "example": "8991234567890"
+                                                            },
+                                                            "satuan": {
+                                                                "type": "string",
+                                                                "example": "bks"
+                                                            },
+                                                            "harga_jual": {
+                                                                "type": "number",
+                                                                "example": 3500
+                                                            },
+                                                            "qty": {
+                                                                "type": "number",
+                                                                "example": 2
+                                                            },
+                                                            "subtotal": {
+                                                                "type": "number",
+                                                                "example": 7000
+                                                            },
+                                                            "stok_tersedia": {
+                                                                "type": "number",
+                                                                "example": 46
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "jumlah_item": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "total": {
+                                                    "type": "number",
+                                                    "example": 7000
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Belum login / token tidak valid"
+                    },
+                    "422": {
+                        "description": "Produk tidak ditemukan, qty tidak valid, atau stok tidak cukup",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Stok Gula Pasir tidak cukup. Tersedia 3 kg, di keranjang sudah 2."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "qty": [
+                                                    "Stok Gula Pasir tidak cukup. Tersedia 3 kg, di keranjang sudah 2."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Token dari POST /api/auth/login (tanpa awalan \"Bearer\").",
+                "scheme": "bearer",
+                "bearerFormat": "Token"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Keranjang",
+            "description": "Keranjang"
+        }
+    ]
+}
