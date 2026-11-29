@@ -21,7 +21,7 @@ class TambahKeranjangRequest extends FormRequest
                 Rule::exists('produk', 'id_produk')->whereNull('deleted_at'),
             ],
             'barcode' => [
-                'required_without:id_produk', 'nullable', 'string', 'max:20',
+                'required_without:id_produk', 'nullable', 'digits_between:8,20',
                 Rule::exists('produk', 'barcode')->whereNull('deleted_at'),
             ],
             'qty' => ['required', 'numeric', 'gt:0', 'max:9999'],
@@ -34,7 +34,9 @@ class TambahKeranjangRequest extends FormRequest
             'id_produk.required_without' => 'Isi id_produk atau barcode.',
             'barcode.required_without' => 'Isi id_produk atau barcode.',
             'id_produk.exists' => 'Produk tidak ditemukan.',
-            'barcode.exists' => 'Produk dengan barcode ini tidak ditemukan.',
+            'barcode.digits_between' => 'Barcode minimal 8 digit angka.',
+            'barcode.exists' => 'Barcode ini belum terdaftar di produk mana pun.',
+            'qty.required' => 'Qty wajib diisi.',
             'qty.gt' => 'Qty harus lebih dari 0.',
         ];
     }

@@ -113,13 +113,113 @@
                 }
             }
         },
+        "/api/kategori": {
+            "get": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Daftar kategori beserta jumlah produknya",
+                "description": "Untuk chip filter di layar kasir, mis. \"Semua 18\", \"Sembako 6\".",
+                "operationId": "daftarKategori",
+                "responses": {
+                    "200": {
+                        "description": "Daftar kategori",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id_kategori": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nama_kategori": {
+                                                        "type": "string",
+                                                        "example": "Sembako"
+                                                    },
+                                                    "ikon": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "example": "rice_bowl"
+                                                    },
+                                                    "warna_penanda": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "example": "#F59E0B"
+                                                    },
+                                                    "jumlah_produk": {
+                                                        "type": "integer",
+                                                        "example": 7
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "total_produk": {
+                                            "type": "integer",
+                                            "description": "Angka untuk chip \"Semua\"",
+                                            "example": 42
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/keranjang": {
+            "get": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Isi keranjang kasir saat ini",
+                "description": "Dipakai untuk bar keranjang di layar kasir, layar Keranjang, dan total di layar Pembayaran. Harga selalu harga jual terkini.",
+                "operationId": "lihatKeranjang",
+                "responses": {
+                    "200": {
+                        "description": "Isi keranjang",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Keranjang"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
             "post": {
                 "tags": [
                     "Keranjang"
                 ],
-                "summary": "Tambah produk ke keranjang kasir",
-                "description": "Cari produk lewat id_produk atau barcode (hasil scan). Kalau produk sudah ada di keranjang, qty-nya dijumlahkan. Qty desimal hanya boleh untuk satuan yang boleh_desimal (mis. kg, liter), dan total qty di keranjang tidak boleh melebihi stok.",
+                "summary": "Tambah produk ke keranjang (tombol +, kartu produk, atau scan barcode)",
+                "description": "Cari produk lewat id_produk atau barcode (hasil scan / ketik manual, minimal 8 digit). Kalau produk sudah ada di keranjang, qty-nya dijumlahkan. Ditolak jika toko tutup (423), stok habis, atau total qty melebihi stok (422).",
                 "operationId": "tambahKeKeranjang",
                 "requestBody": {
                     "content": {
@@ -130,11 +230,11 @@
                                     "id_produk": {
                                         "type": "integer",
                                         "description": "Wajib jika barcode kosong",
-                                        "example": 8
+                                        "example": 12
                                     },
                                     "barcode": {
                                         "type": "string",
-                                        "description": "Wajib jika id_produk kosong",
+                                        "description": "Wajib jika id_produk kosong. 8–20 digit.",
                                         "nullable": true,
                                         "example": null
                                     },
@@ -143,7 +243,7 @@
                                         "format": "float",
                                         "minimum": 0,
                                         "exclusiveMinimum": true,
-                                        "example": 2
+                                        "example": 1
                                     }
                                 },
                                 "required": [
@@ -156,7 +256,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Produk ditambahkan, isi keranjang terbaru dikembalikan",
+                        "description": "Produk ditambahkan",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -164,61 +264,10 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Mie Instan Goreng ditambahkan ke keranjang."
+                                            "example": "Bihun Jagung ditambahkan ke keranjang."
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "items": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id_produk": {
-                                                                "type": "integer",
-                                                                "example": 8
-                                                            },
-                                                            "nama_produk": {
-                                                                "type": "string",
-                                                                "example": "Mie Instan Goreng"
-                                                            },
-                                                            "barcode": {
-                                                                "type": "string",
-                                                                "nullable": true,
-                                                                "example": "8991234567890"
-                                                            },
-                                                            "satuan": {
-                                                                "type": "string",
-                                                                "example": "bks"
-                                                            },
-                                                            "harga_jual": {
-                                                                "type": "number",
-                                                                "example": 3500
-                                                            },
-                                                            "qty": {
-                                                                "type": "number",
-                                                                "example": 2
-                                                            },
-                                                            "subtotal": {
-                                                                "type": "number",
-                                                                "example": 7000
-                                                            },
-                                                            "stok_tersedia": {
-                                                                "type": "number",
-                                                                "example": 46
-                                                            }
-                                                        }
-                                                    }
-                                                },
-                                                "jumlah_item": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "total": {
-                                                    "type": "number",
-                                                    "example": 7000
-                                                }
-                                            }
+                                            "$ref": "#/components/schemas/Keranjang"
                                         }
                                     }
                                 }
@@ -226,10 +275,31 @@
                         }
                     },
                     "401": {
-                        "description": "Belum login / token tidak valid"
+                        "$ref": "#/components/responses/TidakLogin"
                     },
                     "422": {
-                        "description": "Produk tidak ditemukan, qty tidak valid, atau stok tidak cukup",
+                        "$ref": "#/components/responses/Validasi"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/TokoTutup"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Kosongkan keranjang",
+                "description": "Juga dipakai saat kasir membatalkan penjualan (mis. uang QRIS/transfer tidak masuk). Stok tidak berubah karena transaksi belum disimpan.",
+                "operationId": "kosongkanKeranjang",
+                "responses": {
+                    "200": {
+                        "description": "Keranjang kosong",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -237,13 +307,640 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Stok Gula Pasir tidak cukup. Tersedia 3 kg, di keranjang sudah 2."
+                                            "example": "Keranjang dikosongkan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Keranjang"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/keranjang/{id_produk}": {
+            "patch": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Ubah qty satu produk di keranjang (tombol + / −)",
+                "description": "Kirim qty akhir, bukan selisih. Untuk menghapus baris (− saat qty 1) pakai DELETE.",
+                "operationId": "ubahQtyKeranjang",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 12
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "qty": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "minimum": 0,
+                                        "exclusiveMinimum": true,
+                                        "example": 3
+                                    }
+                                },
+                                "required": [
+                                    "qty"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Qty diubah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Jumlah Bihun Jagung diubah."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Keranjang"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Hapus satu produk dari keranjang",
+                "description": "Tombol \"Urungkan\" di aplikasi cukup memanggil POST /api/keranjang lagi dengan qty sebelumnya.",
+                "operationId": "hapusDariKeranjang",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 12
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Produk dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Bihun Jagung dihapus dari keranjang."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Keranjang"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/notifikasi": {
+            "get": {
+                "tags": [
+                    "Notifikasi"
+                ],
+                "summary": "Notifikasi milik pengguna yang login",
+                "description": "Untuk pop-up setelah transaksi (mis. \"Gula Pasir habis\") dan badge lonceng. Ambil yang belum dibaca dengan belum_dibaca=1. Urut terbaru dulu.",
+                "operationId": "daftarNotifikasi",
+                "parameters": [
+                    {
+                        "name": "belum_dibaca",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar notifikasi",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Notifikasi"
+                                            }
+                                        },
+                                        "jumlah_belum_dibaca": {
+                                            "type": "integer",
+                                            "example": 4
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "last_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 4
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/notifikasi/{id_notifikasi}/baca": {
+            "patch": {
+                "tags": [
+                    "Notifikasi"
+                ],
+                "summary": "Tandai satu notifikasi sudah dibaca",
+                "description": "Dipanggil saat pop-up atau baris notifikasi diketuk.",
+                "operationId": "bacaNotifikasi",
+                "parameters": [
+                    {
+                        "name": "id_notifikasi",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sudah dibaca",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Notifikasi"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/produk": {
+            "get": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Daftar produk untuk grid kasir (cari & filter)",
+                "description": "q mencari nama produk atau barcode. Setiap produk menyertakan qty_di_keranjang dan tersedia (stok dikurangi isi keranjang kasir ini) untuk badge dan label \"Tersedia N\" di kartu. Hasil kosong = data [] (tampilkan \"Tidak ada …\").",
+                "operationId": "daftarProduk",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Nama produk atau barcode",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "gula"
+                    },
+                    {
+                        "name": "id_kategori",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar produk (berhalaman)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Produk"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/produk/{id_produk}": {
+            "get": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Detail satu produk",
+                "description": "Untuk lembar detail produk (kasir membuka produk dari tab Produk lalu \"Tambah ke keranjang\"). harga_beli hanya muncul untuk pemilik.",
+                "operationId": "detailProduk",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detail produk",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Produk"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/toko/status": {
+            "get": {
+                "tags": [
+                    "Toko"
+                ],
+                "summary": "Status buka/tutup toko",
+                "description": "Dipakai layar kasir untuk mengunci grid produk dan tombol bayar saat toko tutup. Dihitung dari jam operasional (zona Asia/Jakarta).",
+                "operationId": "statusToko",
+                "responses": {
+                    "200": {
+                        "description": "Status toko",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StatusToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/pembayaran/metode": {
+            "get": {
+                "tags": [
+                    "Toko"
+                ],
+                "summary": "Metode bayar yang aktif dan QRIS kasir",
+                "description": "Metode yang mati tetap dikirim dengan aktif=false dan pesan untuk ditampilkan saat diketuk. Data QRIS dipakai untuk kartu QR di layar pembayaran.",
+                "operationId": "metodeBayar",
+                "responses": {
+                    "200": {
+                        "description": "Metode bayar",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MetodeBayar"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/transaksi": {
+            "post": {
+                "tags": [
+                    "Transaksi"
+                ],
+                "summary": "Simpan transaksi (checkout isi keranjang)",
+                "description": "Tombol \"Simpan transaksi\" di layar Pembayaran. Isi keranjang kasir diubah menjadi transaksi berstatus selesai, stok dikurangi, keranjang dikosongkan, lalu notifikasi stok habis/menipis (ke semua) dan transaksi besar (ke pemilik) dibuat.\n\nMengikuti mockup, transaksi hanya disimpan setelah uang dipastikan masuk dan tidak bisa dibatalkan:\n- tunai: uang_diterima wajib dan tidak boleh kurang dari total.\n- qris: dana_dikonfirmasi wajib true (kasir mencentang \"Dana sudah masuk\").\n- transfer: kasir memastikan dana masuk sebelum menekan Simpan.\nKalau uang tidak masuk, kasir cukup kembali ke keranjang atau mengosongkannya (DELETE /api/keranjang). Tidak ada data yang tersimpan.\n\nKirim id_permintaan (UUID baru per percobaan checkout). Jika request yang sama terkirim ulang (tombol ditekan dua kali/sinyal putus), server mengembalikan transaksi yang sudah tersimpan dengan status 200, bukan membuat transaksi kedua.",
+                "operationId": "simpanTransaksi",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id_permintaan": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "6f1c2b8e-3a4d-4e5f-9a7b-1c2d3e4f5a6b"
+                                    },
+                                    "metode_bayar": {
+                                        "type": "string",
+                                        "enum": [
+                                            "tunai",
+                                            "transfer",
+                                            "qris"
+                                        ],
+                                        "example": "tunai"
+                                    },
+                                    "uang_diterima": {
+                                        "type": "number",
+                                        "description": "Wajib untuk tunai",
+                                        "nullable": true,
+                                        "example": 80000
+                                    },
+                                    "dana_dikonfirmasi": {
+                                        "type": "boolean",
+                                        "description": "Wajib true untuk qris",
+                                        "nullable": true,
+                                        "example": null
+                                    },
+                                    "catatan": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 100,
+                                        "example": null
+                                    }
+                                },
+                                "required": [
+                                    "id_permintaan",
+                                    "metode_bayar"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Transaksi tersimpan (layar sukses)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Transaksi tersimpan."
+                                        },
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Struk"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "jumlah_produk_berkurang": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "peringatan_stok": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id_produk": {
+                                                                        "type": "integer",
+                                                                        "example": 2
+                                                                    },
+                                                                    "nama_produk": {
+                                                                        "type": "string",
+                                                                        "example": "Gula Pasir"
+                                                                    },
+                                                                    "stok": {
+                                                                        "type": "number",
+                                                                        "example": 0
+                                                                    },
+                                                                    "satuan": {
+                                                                        "type": "string",
+                                                                        "example": "kg"
+                                                                    },
+                                                                    "habis": {
+                                                                        "type": "boolean",
+                                                                        "example": true
+                                                                    },
+                                                                    "pesan": {
+                                                                        "type": "string",
+                                                                        "example": "Gula Pasir: habis"
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Request dengan id_permintaan yang sama dikirim ulang, transaksi lama dikembalikan"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "409": {
+                        "description": "Kasir lain sedang menyimpan transaksi, coba lagi"
+                    },
+                    "422": {
+                        "description": "Ditolak: keranjang kosong, metode baru dimatikan pemilik, uang kurang, QRIS belum dikonfirmasi, produk dihapus, atau stok berubah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Uang kurang Rp23.500."
                                         },
                                         "errors": {
                                             "type": "object",
                                             "example": {
-                                                "qty": [
-                                                    "Stok Gula Pasir tidak cukup. Tersedia 3 kg, di keranjang sudah 2."
+                                                "uang_diterima": [
+                                                    "Uang kurang Rp23.500."
                                                 ]
                                             }
                                         }
@@ -251,6 +948,61 @@
                                 }
                             }
                         }
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/TokoTutup"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/transaksi/{id_transaksi}": {
+            "get": {
+                "tags": [
+                    "Transaksi"
+                ],
+                "summary": "Detail transaksi / struk",
+                "description": "Tombol \"Lihat struk\". Kasir hanya bisa membuka transaksi yang ia catat sendiri (403). laba_kotor hanya muncul untuk pemilik. Teks \"Bagikan struk\" disusun di aplikasi dari data ini.",
+                "operationId": "struk",
+                "parameters": [
+                    {
+                        "name": "id_transaksi",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Struk",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Struk"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "description": "Kasir membuka transaksi kasir lain"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
                     }
                 },
                 "security": [
@@ -262,6 +1014,556 @@
         }
     },
     "components": {
+        "schemas": {
+            "StatusToko": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "buka": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "dipaksa": {
+                        "type": "boolean",
+                        "description": "true jika diatur lewat TOKO_PAKSA_STATUS (khusus pengembangan)",
+                        "example": false
+                    },
+                    "tutup_pada": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "buka_lagi_pada": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "example": "2026-11-30T06:00:00+07:00"
+                    },
+                    "keterangan": {
+                        "type": "string",
+                        "example": "Tutup · buka lagi pukul 06.00"
+                    },
+                    "pesan_tutup": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Toko sedang tutup. Transaksi baru bisa dicatat lagi pukul 06.00."
+                    }
+                }
+            },
+            "InfoMetode": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "nama": {
+                        "type": "string",
+                        "example": "Transfer"
+                    },
+                    "aktif": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "pesan": {
+                        "type": "string",
+                        "description": "Ditampilkan jika metode mati diketuk",
+                        "nullable": true,
+                        "example": null
+                    }
+                }
+            },
+            "MetodeBayar": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "tunai": {
+                        "$ref": "#/components/schemas/InfoMetode"
+                    },
+                    "transfer": {
+                        "$ref": "#/components/schemas/InfoMetode"
+                    },
+                    "qris": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/InfoMetode"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "akun": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "properties": {
+                                            "id_qris": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "nama_qris": {
+                                                "type": "string",
+                                                "example": "QRIS Utama"
+                                            },
+                                            "nama_merchant": {
+                                                "type": "string",
+                                                "example": "Toko Wahyudi"
+                                            },
+                                            "kota_merchant": {
+                                                "type": "string",
+                                                "example": "Bandung"
+                                            },
+                                            "nmid": {
+                                                "type": "string",
+                                                "example": "ID1024300158823"
+                                            },
+                                            "payload_qr": {
+                                                "type": "string",
+                                                "description": "Isi QR (EMV) untuk digambar di aplikasi"
+                                            },
+                                            "gambar_url": {
+                                                "type": "string",
+                                                "example": "https://placehold.co/400x400/png?text=QRIS"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "keterangan_nonaktif": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Transfer sedang tidak aktif. Pemilik mengaturnya di Pengaturan."
+                    }
+                }
+            },
+            "Produk": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_produk": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "nama_produk": {
+                        "type": "string",
+                        "example": "Gula Pasir"
+                    },
+                    "barcode": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "8992761100036"
+                    },
+                    "foto_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "harga_jual": {
+                        "type": "number",
+                        "example": 17500
+                    },
+                    "harga_beli": {
+                        "type": "number",
+                        "description": "Hanya untuk pemilik",
+                        "example": 15500
+                    },
+                    "stok": {
+                        "type": "number",
+                        "example": 4
+                    },
+                    "stok_minimum": {
+                        "type": "number",
+                        "example": 5
+                    },
+                    "stok_habis": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "stok_menipis": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "qty_di_keranjang": {
+                        "type": "number",
+                        "description": "Badge angka di kartu produk",
+                        "example": 1
+                    },
+                    "tersedia": {
+                        "type": "number",
+                        "description": "stok − qty_di_keranjang, untuk label \"Tersedia N\"",
+                        "example": 3
+                    },
+                    "tgl_kedaluwarsa": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "satuan": {
+                        "type": "object",
+                        "properties": {
+                            "id_satuan": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "nama_satuan": {
+                                "type": "string",
+                                "example": "Kilogram"
+                            },
+                            "singkatan": {
+                                "type": "string",
+                                "example": "kg"
+                            },
+                            "boleh_desimal": {
+                                "type": "boolean",
+                                "example": true
+                            }
+                        }
+                    },
+                    "kategori": {
+                        "type": "object",
+                        "properties": {
+                            "id_kategori": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "nama_kategori": {
+                                "type": "string",
+                                "example": "Sembako"
+                            },
+                            "warna_penanda": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "#F59E0B"
+                            }
+                        }
+                    }
+                }
+            },
+            "Keranjang": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id_produk": {
+                                    "type": "integer",
+                                    "example": 2
+                                },
+                                "nama_produk": {
+                                    "type": "string",
+                                    "example": "Gula Pasir"
+                                },
+                                "barcode": {
+                                    "type": "string",
+                                    "nullable": true
+                                },
+                                "foto_url": {
+                                    "type": "string",
+                                    "nullable": true
+                                },
+                                "satuan": {
+                                    "type": "string",
+                                    "example": "kg"
+                                },
+                                "boleh_desimal": {
+                                    "type": "boolean",
+                                    "example": true
+                                },
+                                "harga_jual": {
+                                    "type": "number",
+                                    "example": 17500
+                                },
+                                "qty": {
+                                    "type": "number",
+                                    "example": 4
+                                },
+                                "subtotal": {
+                                    "type": "number",
+                                    "example": 70000
+                                },
+                                "stok_tersedia": {
+                                    "type": "number",
+                                    "example": 4
+                                },
+                                "batas_stok": {
+                                    "type": "boolean",
+                                    "description": "Tampilkan \"Batas stok tercapai\" dan matikan tombol +",
+                                    "example": true
+                                }
+                            }
+                        }
+                    },
+                    "jumlah_produk": {
+                        "type": "integer",
+                        "description": "\"2 produk di keranjang\"",
+                        "example": 2
+                    },
+                    "jumlah_item": {
+                        "type": "number",
+                        "description": "Total qty, \"5 item\"",
+                        "example": 5
+                    },
+                    "total": {
+                        "type": "number",
+                        "example": 73500
+                    }
+                }
+            },
+            "Struk": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_transaksi": {
+                        "type": "integer",
+                        "example": 294
+                    },
+                    "no_transaksi": {
+                        "type": "string",
+                        "example": "TRX-261130-001"
+                    },
+                    "waktu": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "selesai"
+                    },
+                    "toko": {
+                        "type": "object",
+                        "properties": {
+                            "nama_toko": {
+                                "type": "string",
+                                "example": "Toko Kelontong Wahyudi"
+                            },
+                            "alamat": {
+                                "type": "string"
+                            },
+                            "no_whatsapp": {
+                                "type": "string",
+                                "example": "081234567890"
+                            },
+                            "logo_url": {
+                                "type": "string",
+                                "nullable": true
+                            }
+                        }
+                    },
+                    "kasir": {
+                        "type": "object",
+                        "properties": {
+                            "id_pengguna": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "Kasir Utama"
+                            }
+                        }
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id_produk": {
+                                    "type": "integer",
+                                    "example": 2
+                                },
+                                "nama_produk": {
+                                    "type": "string",
+                                    "example": "Gula Pasir"
+                                },
+                                "satuan": {
+                                    "type": "string",
+                                    "example": "kg"
+                                },
+                                "qty": {
+                                    "type": "number",
+                                    "example": 4
+                                },
+                                "harga_jual": {
+                                    "type": "number",
+                                    "example": 17500
+                                },
+                                "subtotal": {
+                                    "type": "number",
+                                    "example": 70000
+                                }
+                            }
+                        }
+                    },
+                    "jumlah_item": {
+                        "type": "number",
+                        "example": 5
+                    },
+                    "total": {
+                        "type": "number",
+                        "example": 73500
+                    },
+                    "metode_bayar": {
+                        "type": "string",
+                        "enum": [
+                            "tunai",
+                            "transfer",
+                            "qris"
+                        ]
+                    },
+                    "nama_qris": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "uang_diterima": {
+                        "type": "number",
+                        "example": 80000
+                    },
+                    "kembalian": {
+                        "type": "number",
+                        "example": 6500
+                    },
+                    "catatan": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "laba_kotor": {
+                        "type": "number",
+                        "description": "Hanya untuk pemilik",
+                        "example": 8000
+                    }
+                }
+            },
+            "Notifikasi": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_notifikasi": {
+                        "type": "integer",
+                        "example": 93
+                    },
+                    "tipe": {
+                        "type": "string",
+                        "enum": [
+                            "stok_habis",
+                            "stok_menipis",
+                            "kedaluwarsa",
+                            "transaksi_besar",
+                            "tutup_kas"
+                        ],
+                        "example": "stok_habis"
+                    },
+                    "judul": {
+                        "type": "string",
+                        "example": "Gula Pasir habis"
+                    },
+                    "pesan": {
+                        "type": "string",
+                        "example": "Stok terakhir terjual. Produk tidak bisa dijual sampai stok diisi."
+                    },
+                    "id_produk": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 2
+                    },
+                    "id_transaksi": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "dibaca": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "dibaca_pada": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            }
+        },
+        "responses": {
+            "TidakLogin": {
+                "description": "Belum login atau token tidak valid",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Unauthenticated."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TidakDitemukan": {
+                "description": "Data tidak ditemukan",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Produk tidak ditemukan."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "Validasi": {
+                "description": "Input tidak valid atau ditolak aturan bisnis",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "example": {
+                                        "qty": [
+                                            "Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang."
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TokoTutup": {
+                "description": "Toko sedang tutup, transaksi baru dikunci",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Toko sedang tutup. Transaksi baru bisa dicatat lagi pukul 06.00."
+                                },
+                                "data": {
+                                    "$ref": "#/components/schemas/StatusToko"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "securitySchemes": {
             "sanctum": {
                 "type": "http",
@@ -274,11 +1576,27 @@
     "tags": [
         {
             "name": "Auth",
-            "description": "Auth"
+            "description": "Login untuk mendapatkan token"
+        },
+        {
+            "name": "Toko",
+            "description": "Masuk layar kasir: status buka/tutup dan metode bayar"
+        },
+        {
+            "name": "Produk",
+            "description": "Langkah 1: pilih produk (kategori, cari, scan)"
         },
         {
             "name": "Keranjang",
-            "description": "Keranjang"
+            "description": "Langkah 2: periksa jumlah sebelum bayar"
+        },
+        {
+            "name": "Transaksi",
+            "description": "Langkah 3: bayar, simpan, dan struk"
+        },
+        {
+            "name": "Notifikasi",
+            "description": "Pop-up stok habis/menipis dan transaksi besar"
         }
     ]
 }

@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\ProdukResource;
+use App\Models\Produk;
+use App\Services\KeranjangService;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use OpenApi\Attributes as OA;
+
+class ProdukController extends Controller
+{
+    public function __construct(private KeranjangService $keranjang)
+    {
+    }
+
+    #[OA\Get(
+        path: '/api/produk',
+        operationId: 'daftarProduk',
+        summary: 'Daftar produk untuk grid kasir (cari & filter)',
+        description: 'q mencari nama produk atau barcode. Setiap produk menyertakan qty_di_keranjang dan tersedia (stok dikurangi isi keranjang kasir ini) untuk badge dan label "Tersedia N" di kartu. Hasil kosong = data [] (tampilkan "Tidak ada …").',
+        security: [['sanctum' => []]],
+        tags: ['Produk'],
+        parameters: [
+            new OA\Parameter(name: 'q', in: 'query', required: false, description: 'Nama produk atau barcode', schema: new OA\Schema(type: 'string'), example: 'gula'),
+            new OA\Parameter(name: 'id_kategori', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 20, maximum: 100)),
+            new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 1)),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar produk (berhalaman)', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/Produk')),
+                new OA\Property(property: 'links', type: 'object'),
+                new OA\Property(property: 'meta', type: 'object'),
+            ])),
+            new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/Validasi', response: 422),
+        ],
+    )]
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'id_kategori' => ['nullable', 'integer'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $q = trim($data['q'] ?? '');
+
+        $produk = Produk::with(['satuan', 'kategori'])
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
+                ->where('nama_produk', 'like', "%{$q}%")
+                ->orWhere('barcode', 'like', "{$q}%")))
+            ->when($data['id_kategori'] ?? null, fn ($query, $id) => $query->where('id_kategori', $id))
+            ->orderBy('nama_produk')
+            ->paginate($data['per_page'] ?? 20)
+            ->withQueryString();
+
+        $this->isiQtyKeranjang($request, $produk->getCollection());
+
+        return ProdukResource::collection($produk);
+    }
+
+    #[OA\Get(
+        path: '/api/produk/{id_produk}',
+        operationId: 'detailProduk',
+        summary: 'Detail satu produk',
+        description: 'Untuk lembar detail produk (kasir membuka produk dari tab Produk lalu "Tambah ke keranjang"). harga_beli hanya muncul untuk pemilik.',
+        security: [['sanctum' => []]],
+        tags: ['Produk'],
+        parameters: [new OA\Parameter(name: 'id_produk', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), example: 1)],
+        responses: [
+            new OA\Response(response: 200, description: 'Detail produk', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'data', ref: '#/components/schemas/Produk'),
+            ])),
+            new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/TidakDitemukan', response: 404),
+        ],
+    )]
+    public function show(Request $request, Produk $produk): ProdukResource
+    {
+        $produk->load(['satuan', 'kategori']);
+        $this->isiQtyKeranjang($request, collect([$produk]));
+
+        return new ProdukResource($produk);
+    }
+
+    private function isiQtyKeranjang(Request $request, $produk): void
+    {
+        $isi = $this->keranjang->isi($request->user());
+        $produk->each(fn (Produk $p) => $p->qty_di_keranjang = $isi[$p->id_produk] ?? 0);
+    }
+}
