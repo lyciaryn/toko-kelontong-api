@@ -16,6 +16,12 @@ use OpenApi\Attributes as OA;
     bearerFormat: 'Token',
     scheme: 'bearer',
 )]
+#[OA\Tag(name: 'Auth', description: 'Login untuk mendapatkan token')]
+#[OA\Tag(name: 'Toko', description: 'Masuk layar kasir: status buka/tutup dan metode bayar')]
+#[OA\Tag(name: 'Produk', description: 'Langkah 1: pilih produk (kategori, cari, scan)')]
+#[OA\Tag(name: 'Keranjang', description: 'Langkah 2: periksa jumlah sebelum bayar')]
+#[OA\Tag(name: 'Transaksi', description: 'Langkah 3: bayar, simpan, dan struk')]
+#[OA\Tag(name: 'Notifikasi', description: 'Pop-up stok habis/menipis dan transaksi besar')]
 abstract class Controller
 {
     //
