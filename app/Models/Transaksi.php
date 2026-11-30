@@ -27,6 +27,12 @@ class Transaksi extends Model
         ];
     }
 
+    public function scopeSelesaiAntara($query, string $dari, string $sampai)
+    {
+        return $query->where('status', 'selesai')
+            ->whereBetween('waktu', [$dari.' 00:00:00', $sampai.' 23:59:59']);
+    }
+
     public function kasir(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'id_kasir');
