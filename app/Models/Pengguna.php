@@ -21,6 +21,13 @@ class Pengguna extends Authenticatable
 {
     use HasApiTokens, HasFactory;
 
+    public const PREF_NOTIF_DEFAULT = [
+        'stok_menipis' => true,
+        'kedaluwarsa' => true,
+        'transaksi_besar' => true,
+        'tutup_kas' => true,
+    ];
+
     protected function casts(): array
     {
         return [

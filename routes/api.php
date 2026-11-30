@@ -1,21 +1,30 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KasirController;
 use App\Http\Controllers\Api\KategoriController;
 use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\NotifikasiController;
 use App\Http\Controllers\Api\ProdukController;
+use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\TokoController;
 use App\Http\Controllers\Api\TransaksiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+
+    // Akun sendiri (pemilik & kasir)
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::patch('/auth/profil', [ProfilController::class, 'update']);
+    Route::put('/auth/password', [ProfilController::class, 'setNewPassword']);
 
     // Layar kasir: status toko & metode bayar
     Route::get('/toko/status', [TokoController::class, 'status']);
@@ -40,4 +49,14 @@ Route::middleware('auth:sanctum')->group(function () {
     // Notifikasi (pop-up setelah transaksi)
     Route::get('/notifikasi', [NotifikasiController::class, 'index']);
     Route::patch('/notifikasi/{idNotifikasi}/baca', [NotifikasiController::class, 'baca'])->whereNumber('idNotifikasi');
+});
+
+// Khusus pemilik
+Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
+    Route::get('/kasir', [KasirController::class, 'index']);
+    Route::post('/kasir', [KasirController::class, 'tambah']);
+    Route::patch('/kasir/{id}', [KasirController::class, 'ubah']);
+    Route::patch('/kasir/{id}/status', [KasirController::class, 'ubahStatus']);
+    Route::post('/kasir/{id}/reset-password', [KasirController::class, 'resetPassword']);
+    Route::delete('/kasir/{id}', [KasirController::class, 'hapus']);
 });
