@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RegisterRequest;
 use App\Models\Pengguna;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,37 @@ class AuthController extends Controller
     private const BATAS_GAGAL_LOGIN = 5;
 
     private const LAMA_KUNCI_MENIT = 15;
+
+    public function register(RegisterRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+
+        $user = Pengguna::create([
+            'nama' => $data['nama'],
+            'email' => $data['email'],
+            'no_hp' => $data['no_hp'] ?? null,
+            'password_hash' => Hash::make($data['password']),
+            'peran' => 'pemilik',
+            'status' => 'aktif',
+            'preferensi_notifikasi' => [
+                'stok_menipis' => true,
+                'kedaluwarsa' => true,
+                'transaksi_besar' => true,
+                'tutup_kas' => true,
+            ],
+        ]);
+
+        $token = $user->createToken('aplikasi-mobile')->plainTextToken;
+
+        return response()->json([
+            'message' => 'Registrasi Sukses.',
+            'data' => [
+                'token' => $token,
+                'token_type' => 'Bearer',
+                'pengguna' => $user->only(['id_pengguna', 'nama', 'email', 'peran']),
+            ],
+        ], 201);
+    }
 
     #[OA\Post(
         path: '/api/auth/login',
@@ -100,6 +132,25 @@ class AuthController extends Controller
                 'token_type' => 'Bearer',
                 'pengguna' => $pengguna->only(['id_pengguna', 'nama', 'email', 'peran']),
             ],
+        ]);
+    }
+
+    public function me(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'message' => 'Data akun dimuat.',
+            'data' => $user->only(['id_pengguna', 'nama', 'email', 'no_hp', 'peran', 'status']),
+        ]);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Berhasil Log Out.',
         ]);
     }
 }
