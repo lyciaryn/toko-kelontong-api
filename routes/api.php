@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KasirController;
 use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\ProfilController;
 use Illuminate\Http\Request;
@@ -20,4 +21,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/keranjang', [KeranjangController::class, 'tambah']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+});
+
+Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
+    Route::get('/kasir', [KasirController::class, 'index']);
+    Route::post('/kasir', [KasirController::class, 'tambah']);
+    Route::patch('/kasir/{id}', [KasirController::class, 'ubah']);
+    Route::patch('/kasir/{id}/status', [KasirController::class, 'ubahStatus']);
+    Route::post('/kasir/{id}/reset-password', [KasirController::class, 'resetPassword']);
+    Route::delete('/kasir/{id}', [KasirController::class, 'hapus']);
 });

@@ -28,12 +28,7 @@ class AuthController extends Controller
             'password_hash' => Hash::make($data['password']),
             'peran' => 'pemilik',
             'status' => 'aktif',
-            'preferensi_notifikasi' => [
-                'stok_menipis' => true,
-                'kedaluwarsa' => true,
-                'transaksi_besar' => true,
-                'tutup_kas' => true,
-            ],
+            'preferensi_notifikasi' => Pengguna::PREF_NOTIF_DEFAULT,
         ]);
 
         $token = $user->createToken('aplikasi-mobile')->plainTextToken;

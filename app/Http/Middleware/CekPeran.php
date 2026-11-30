@@ -17,9 +17,9 @@ class CekPeran
     {
         $user = $request->user();
 
-        if (!$user || !in_array($user->peran, $allowedRole, true)) {
+        if (! $user || ! in_array($user->peran, $allowedRole, true)) {
             return response()->json([
-                'message' => "Anda tidak punya akses ke fitur ini."
+                'message' => 'Anda tidak punya akses ke fitur ini.',
             ], 403);
         }
 

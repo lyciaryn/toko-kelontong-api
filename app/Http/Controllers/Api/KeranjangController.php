@@ -10,9 +10,7 @@ use OpenApi\Attributes as OA;
 
 class KeranjangController extends Controller
 {
-    public function __construct(private KeranjangService $keranjang)
-    {
-    }
+    public function __construct(private KeranjangService $keranjang) {}
 
     #[OA\Post(
         path: '/api/keranjang',
