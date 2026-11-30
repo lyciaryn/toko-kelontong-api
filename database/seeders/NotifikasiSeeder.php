@@ -55,17 +55,6 @@ class NotifikasiSeeder extends Seeder
             ]);
         }
 
-        $transaksiBatal = Transaksi::with('kasir')->where('status', 'dibatalkan')->get();
-        foreach ($transaksiBatal as $t) {
-            $this->buat($pemilik, $t->dibatalkan_pada, [
-                'id_transaksi' => $t->id_transaksi,
-                'tipe' => 'transaksi_dibatalkan',
-                'judul' => 'Transaksi dibatalkan',
-                'pesan' => sprintf('%s membatalkan transaksi %s (Rp%s). Alasan: %s.',
-                    $t->kasir->nama, $t->no_transaksi, $this->rupiah($t->total), $t->alasan_batal),
-            ]);
-        }
-
         $kasSelisih = TutupKas::with('pengguna')->where('selisih', '!=', 0)->get();
         foreach ($kasSelisih as $k) {
             $this->buat($pemilik, $k->created_at, [

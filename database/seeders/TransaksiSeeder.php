@@ -67,15 +67,8 @@ class TransaksiSeeder extends Seeder
                     continue;
                 }
 
+                // Mengikuti mockup: transaksi hanya tersimpan setelah dibayar, jadi selalu "selesai".
                 $metode = fake()->randomElement(['tunai', 'tunai', 'tunai', 'qris', 'qris', 'transfer']);
-                $status = 'selesai';
-                $dikonfirmasi = true;
-                if ($metode !== 'tunai' && $hariLalu === 0 && fake()->boolean(30)) {
-                    $status = 'menunggu';
-                    $dikonfirmasi = false;
-                } elseif (fake()->boolean(4)) {
-                    $status = 'dibatalkan';
-                }
 
                 $uang = $total;
                 if ($metode === 'tunai') {
@@ -85,7 +78,7 @@ class TransaksiSeeder extends Seeder
 
                 $urut++;
                 $transaksi = Transaksi::create([
-                    'no_transaksi' => 'TRX-'.$waktu->format('ymd').'-'.str_pad((string) $urut, 4, '0', STR_PAD_LEFT),
+                    'no_transaksi' => 'TRX-'.$waktu->format('ymd').'-'.str_pad((string) $urut, 3, '0', STR_PAD_LEFT),
                     'id_kasir' => $kasir->random(),
                     'id_qris' => $metode === 'qris' ? $idQris : null,
                     'waktu' => $waktu,
@@ -93,22 +86,14 @@ class TransaksiSeeder extends Seeder
                     'total' => $total,
                     'uang_diterima' => $uang,
                     'kembalian' => $uang - $total,
-                    'dana_dikonfirmasi' => $dikonfirmasi,
+                    'dana_dikonfirmasi' => true,
                     'catatan' => fake()->optional(0.1)->randomElement(['Pelanggan langganan', 'Minta struk via WhatsApp', 'Belanja titipan tetangga']),
-                    'status' => $status,
-                    'dibatalkan_pada' => $status === 'dibatalkan'
-                        ? $waktu->copy()->addMinutes(fake()->numberBetween(2, 30))->min(now())
-                        : null,
-                    'alasan_batal' => $status === 'dibatalkan'
-                        ? fake()->randomElement(['Salah input jumlah', 'Pelanggan batal membeli', 'Barang rusak'])
-                        : null,
+                    'status' => 'selesai',
                 ]);
                 $transaksi->detail()->createMany($items);
 
-                if ($status !== 'dibatalkan') {
-                    foreach ($items as $item) {
-                        $stok[$item['id_produk']] -= $item['qty'];
-                    }
+                foreach ($items as $item) {
+                    $stok[$item['id_produk']] -= $item['qty'];
                 }
             }
 
