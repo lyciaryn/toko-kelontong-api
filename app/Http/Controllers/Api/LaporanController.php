@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ProdukResource;
 use App\Models\DetailTransaksi;
 use App\Models\Produk;
 use App\Models\Transaksi;
@@ -67,12 +68,14 @@ class LaporanController extends Controller
         return response()->streamDownload(fn () => $writer->save('php://output'), "laporan_{$dari}_{$sampai}.{$format}");
     }
 
-    private function daftarStokMenipis()
+    private function daftarStokMenipis(): array
     {
-        return Produk::with('satuan:id_satuan,singkatan')
+        $produk = Produk::with(['satuan', 'kategori'])
             ->whereColumn('stok', '<=', 'stok_minimum')
             ->orderBy('stok')
-            ->get(['id_produk', 'nama_produk', 'id_satuan', 'stok', 'stok_minimum']);
+            ->get();
+
+        return ProdukResource::collection($produk)->resolve();
     }
 
     private function periode(Request $request): array
