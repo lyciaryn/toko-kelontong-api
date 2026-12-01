@@ -17,15 +17,24 @@ class KasirController extends Controller
     {
         $cari = $request->query('cari');
 
-        $daftar = Pengguna::where('peran', 'kasir')
+        // select() harus sebelum withCount(), kalau tidak withCount memilih semua kolom (pengguna.*).
+        $daftar = Pengguna::select([...self::KOLOM, 'gagal_login'])
+            ->where('peran', 'kasir')
             ->when($cari, function ($query, $cari) {
                 $query->where(function ($q) use ($cari) {
                     $q->where('nama', 'like', "%{$cari}%")
                         ->orWhere('email', 'like', "%{$cari}%");
                 });
             })
+            ->withCount([
+                'transaksi as total_transaksi',
+                'transaksi as transaksi_hari_ini' => fn ($q) => $this->hariIni($q),
+            ])
+            ->withSum(['transaksi as omzet_hari_ini' => fn ($q) => $this->hariIni($q)], 'total')
             ->orderBy('nama')
-            ->get(self::KOLOM);
+            ->get()
+            // withSum mengirim desimal sebagai teks ("47000.00") atau null; jadikan angka.
+            ->each(fn (Pengguna $kasir) => $kasir->omzet_hari_ini = (float) $kasir->omzet_hari_ini);
 
         return response()->json([
             'message' => 'Daftar kasir berhasil diambil.',
@@ -133,5 +142,11 @@ class KasirController extends Controller
     private function cariKasir(int $id): Pengguna
     {
         return Pengguna::where('peran', 'kasir')->findOrFail($id);
+    }
+
+    /** Transaksi hari ini yang tidak dibatalkan, untuk ringkasan di daftar kasir. */
+    private function hariIni($query)
+    {
+        return $query->whereDate('waktu', today())->where('status', '!=', 'dibatalkan');
     }
 }
