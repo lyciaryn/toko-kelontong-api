@@ -136,7 +136,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Data akun dimuat.',
-            'data' => $user->only(['id_pengguna', 'nama', 'email', 'no_hp', 'peran', 'status']),
+            'data' => $user->only(['id_pengguna', 'nama', 'email', 'no_hp', 'peran', 'status', 'preferensi_notifikasi']),
         ]);
     }
 

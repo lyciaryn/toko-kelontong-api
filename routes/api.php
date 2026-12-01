@@ -25,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::patch('/auth/profil', [ProfilController::class, 'update']);
     Route::put('/auth/password', [ProfilController::class, 'setNewPassword']);
+    Route::patch('/auth/notifikasi', [ProfilController::class, 'ubahPreferensiNotifikasi']);
 
     // Layar kasir: status toko & metode bayar
     Route::get('/toko/status', [TokoController::class, 'status']);
