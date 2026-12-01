@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ImporProdukController;
 use App\Http\Controllers\Api\KasirController;
+use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\KategoriController;
 use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\NotifikasiController;
@@ -60,4 +62,11 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     Route::patch('/kasir/{id}/status', [KasirController::class, 'ubahStatus']);
     Route::post('/kasir/{id}/reset-password', [KasirController::class, 'resetPassword']);
     Route::delete('/kasir/{id}', [KasirController::class, 'hapus']);
+
+    // Impor/ekspor, dashboard, laporan
+    Route::post('/produk/impor', [ImporProdukController::class, 'impor']);
+    Route::get('/produk/stok-menipis', [LaporanController::class, 'stokMenipis']);
+    Route::get('/dashboard', [LaporanController::class, 'dashboard']);
+    Route::get('/laporan/ringkasan', [LaporanController::class, 'ringkasan']);
+    Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor']);
 });
