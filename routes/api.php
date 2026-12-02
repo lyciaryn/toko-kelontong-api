@@ -1,14 +1,16 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FotoProdukController;
 use App\Http\Controllers\Api\ImporProdukController;
 use App\Http\Controllers\Api\KasirController;
-use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\KategoriController;
 use App\Http\Controllers\Api\KeranjangController;
+use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\NotifikasiController;
 use App\Http\Controllers\Api\ProdukController;
 use App\Http\Controllers\Api\ProfilController;
+use App\Http\Controllers\Api\SatuanController;
 use App\Http\Controllers\Api\TokoController;
 use App\Http\Controllers\Api\TransaksiController;
 use Illuminate\Http\Request;
@@ -37,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/kategori', [KategoriController::class, 'index']);
     Route::get('/produk', [ProdukController::class, 'index']);
     Route::get('/produk/{produk}', [ProdukController::class, 'show'])->whereNumber('produk');
+    Route::get('/satuan', [SatuanController::class, 'index']);
 
     // Langkah 2: keranjang
     Route::get('/keranjang', [KeranjangController::class, 'index']);
@@ -62,6 +65,20 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     Route::patch('/kasir/{id}/status', [KasirController::class, 'ubahStatus']);
     Route::post('/kasir/{id}/reset-password', [KasirController::class, 'resetPassword']);
     Route::delete('/kasir/{id}', [KasirController::class, 'hapus']);
+
+    Route::post('/produk', [ProdukController::class, 'store']);
+    Route::put('/produk/{produk}', [ProdukController::class, 'update'])->whereNumber('produk');
+    Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])->whereNumber('produk');
+    Route::post('/produk/{produk}/foto', [FotoProdukController::class, 'store'])->whereNumber('produk');
+    Route::delete('/produk/{produk}/foto', [FotoProdukController::class, 'destroy'])->whereNumber('produk');
+
+    Route::post('/kategori', [KategoriController::class, 'store']);
+    Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->whereNumber('kategori');
+    Route::delete('/kategori/{kategori}', [KategoriController::class, 'destroy'])->whereNumber('kategori');
+
+    Route::post('/satuan', [SatuanController::class, 'store']);
+    Route::put('/satuan/{satuan}', [SatuanController::class, 'update'])->whereNumber('satuan');
+    Route::delete('/satuan/{satuan}', [SatuanController::class, 'destroy'])->whereNumber('satuan');
 
     // Impor/ekspor, dashboard, laporan
     Route::post('/produk/impor', [ImporProdukController::class, 'impor']);

@@ -38,14 +38,14 @@ class MasterDataSeeder extends Seeder
         ]);
 
         $kategori = [
-            ['Sembako', 'rice_bowl', '#F59E0B'],
-            ['Makanan Instan', 'ramen_dining', '#EF4444'],
-            ['Minuman', 'local_drink', '#3B82F6'],
-            ['Makanan Ringan', 'cookie', '#F97316'],
-            ['Bumbu Dapur', 'soup_kitchen', '#84CC16'],
-            ['Perlengkapan Mandi & Cuci', 'soap', '#06B6D4'],
-            ['Kebutuhan Rumah', 'home', '#8B5CF6'],
-            ['Obat & Kesehatan', 'medical_services', '#10B981'],
+            ['Sembako', 'rice_bowl', '#CFDECA'],
+            ['Makanan Instan', 'ramen_dining', '#D8DFE9'],
+            ['Minuman', 'local_drink', '#EFF0A3'],
+            ['Makanan Ringan', 'cookie', '#E3EBDF'],
+            ['Bumbu Dapur', 'soup_kitchen', '#E7EBF2'],
+            ['Perlengkapan Mandi & Cuci', 'soap', '#F5F6D0'],
+            ['Kebutuhan Rumah', 'home', '#CFDECA'],
+            ['Obat & Kesehatan', 'medical_services', '#D8DFE9'],
         ];
         foreach ($kategori as [$nama, $ikon, $warna]) {
             Kategori::create(['nama_kategori' => $nama, 'ikon' => $ikon, 'warna_penanda' => $warna]);
