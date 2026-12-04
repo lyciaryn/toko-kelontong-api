@@ -529,7 +529,7 @@ Notifikasi dibuat otomatis oleh server saat transaksi tersimpan (sesuai `prefere
 | `stok_menipis` | Stok turun melewati stok minimum | Semua pengguna aktif |
 | `transaksi_besar` | Total ≥ `batas_transaksi_besar` di pengaturan toko | Pemilik |
 
-Tipe lain dari data dummy: `kedaluwarsa`, `tutup_kas`.
+Tipe `kedaluwarsa` dibuat saat `GET /notifikasi` diminta: untuk produk berstok yang kedaluwarsa dalam 7 hari atau sudah lewat, satu kali per produk per tanggal. Tipe lain dari data dummy: `tutup_kas`.
 
 #### `GET /notifikasi`
 
