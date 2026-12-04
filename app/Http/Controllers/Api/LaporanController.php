@@ -23,7 +23,8 @@ class LaporanController extends Controller
 
         return response()->json([
             'message' => 'Ringkasan laporan berhasil diambil.',
-            'data' => ['dari' => $dari, 'sampai' => $sampai] + $this->hitung($dari, $sampai),
+            'data' => ['dari' => $dari, 'sampai' => $sampai, 'transaksi' => $this->transaksiTerbaru($dari, $sampai)]
+                + $this->hitung($dari, $sampai),
         ]);
     }
 
@@ -62,10 +63,35 @@ class LaporanController extends Controller
         }
 
         $buku = new Spreadsheet;
-        $buku->getActiveSheet()->fromArray($baris);
+        $buku->getActiveSheet()->setTitle('Transaksi')->fromArray($baris);
+        if ($format === 'xlsx') {
+            $hasil = $this->hitung($dari, $sampai);
+            $buku->createSheet()->setTitle('Ringkasan')->fromArray([
+                ['periode', "{$dari} s.d. {$sampai}"],
+                ['jumlah_transaksi', $hasil['jumlah_transaksi']],
+                ['omzet', $hasil['omzet']],
+                ['laba_kotor', $hasil['laba']],
+            ], null, 'A1', true);
+        }
         $writer = IOFactory::createWriter($buku, $format === 'csv' ? 'Csv' : 'Xlsx');
 
         return response()->streamDownload(fn () => $writer->save('php://output'), "laporan_{$dari}_{$sampai}.{$format}");
+    }
+
+    private function transaksiTerbaru(string $dari, string $sampai): array
+    {
+        return Transaksi::with('kasir:id_pengguna,nama')
+            ->selesaiAntara($dari, $sampai)
+            ->orderByDesc('waktu')
+            ->limit(4)
+            ->get()
+            ->map(fn ($t) => [
+                'no_transaksi' => $t->no_transaksi,
+                'waktu' => $t->waktu->format('Y-m-d H:i'),
+                'kasir' => $t->kasir->nama,
+                'total' => (float) $t->total,
+            ])
+            ->all();
     }
 
     private function daftarStokMenipis(): array

@@ -82,6 +82,7 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
 
     // Impor/ekspor, dashboard, laporan
     Route::post('/produk/impor', [ImporProdukController::class, 'impor']);
+    Route::get('/produk/impor/template', [ImporProdukController::class, 'template']);
     Route::get('/produk/stok-menipis', [LaporanController::class, 'stokMenipis']);
     Route::get('/dashboard', [LaporanController::class, 'dashboard']);
     Route::get('/laporan/ringkasan', [LaporanController::class, 'ringkasan']);
