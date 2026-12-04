@@ -56,6 +56,20 @@ class ProdukTulisTest extends TestCase
         $kasir->deleteJson("/api/produk/{$produk->id_produk}")->assertForbidden();
     }
 
+    public function test_daftar_produk_bisa_diurutkan_dari_yang_terbaru(): void
+    {
+        Produk::factory()->create(['nama_produk' => 'Abon Sapi', 'created_at' => now()->subDay()]);
+        Produk::factory()->create(['nama_produk' => 'Zaitun', 'created_at' => now()]);
+
+        $this->pemilik()->getJson('/api/produk?urut=terbaru')
+            ->assertOk()
+            ->assertJsonPath('data.0.nama_produk', 'Zaitun');
+
+        $this->pemilik()->getJson('/api/produk')
+            ->assertOk()
+            ->assertJsonPath('data.0.nama_produk', 'Abon Sapi');
+    }
+
     public function test_tanpa_token_ditolak(): void
     {
         $this->postJson('/api/produk', $this->data())->assertUnauthorized();

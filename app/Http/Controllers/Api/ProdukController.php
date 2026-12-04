@@ -27,6 +27,7 @@ class ProdukController extends Controller
             new OA\Parameter(name: 'q', in: 'query', required: false, description: 'Nama produk atau barcode', schema: new OA\Schema(type: 'string'), example: 'gula'),
             new OA\Parameter(name: 'id_kategori', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 20, maximum: 100)),
+            new OA\Parameter(name: 'urut', in: 'query', required: false, description: 'nama (A-Z) atau terbaru', schema: new OA\Schema(type: 'string', enum: ['nama', 'terbaru'], default: 'nama')),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 1)),
         ],
         responses: [
@@ -45,6 +46,7 @@ class ProdukController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'id_kategori' => ['nullable', 'integer'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'urut' => ['nullable', 'in:nama,terbaru'],
         ]);
 
         $q = trim($data['q'] ?? '');
@@ -54,7 +56,11 @@ class ProdukController extends Controller
                 ->where('nama_produk', 'like', "%{$q}%")
                 ->orWhere('barcode', 'like', "{$q}%")))
             ->when($data['id_kategori'] ?? null, fn ($query, $id) => $query->where('id_kategori', $id))
-            ->orderBy('nama_produk')
+            ->when(
+                ($data['urut'] ?? null) === 'terbaru',
+                fn ($query) => $query->orderByDesc('created_at')->orderByDesc('id_produk'),
+                fn ($query) => $query->orderBy('nama_produk'),
+            )
             ->paginate($data['per_page'] ?? 20)
             ->withQueryString();
 
