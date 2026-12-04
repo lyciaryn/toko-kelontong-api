@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
+use App\Services\NotifikasiKedaluwarsaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
@@ -14,7 +15,7 @@ class NotifikasiController extends Controller
         path: '/api/notifikasi',
         operationId: 'daftarNotifikasi',
         summary: 'Notifikasi milik pengguna yang login',
-        description: 'Untuk pop-up setelah transaksi (mis. "Gula Pasir habis") dan badge lonceng. Ambil yang belum dibaca dengan belum_dibaca=1. Urut terbaru dulu.',
+        description: 'Untuk pop-up setelah transaksi (mis. "Gula Pasir habis") dan badge lonceng. Ambil yang belum dibaca dengan belum_dibaca=1. Urut terbaru dulu. Notifikasi kedaluwarsa (7 hari sebelumnya) dibuat saat daftar ini diminta.',
         security: [['sanctum' => []]],
         tags: ['Notifikasi'],
         parameters: [
@@ -33,12 +34,14 @@ class NotifikasiController extends Controller
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
         ],
     )]
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, NotifikasiKedaluwarsaService $kedaluwarsa): JsonResponse
     {
         $data = $request->validate([
             'belum_dibaca' => ['nullable', 'boolean'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
+
+        $kedaluwarsa->periksa();
 
         $milikSaya = Notifikasi::where('id_pengguna', $request->user()->id_pengguna);
 

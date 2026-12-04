@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,15 @@ class Produk extends Model
             'stok_minimum' => 'decimal:2',
             'tgl_kedaluwarsa' => 'date',
         ];
+    }
+
+    protected function fotoUrl(): Attribute
+    {
+        return Attribute::get(fn (?string $path) => match (true) {
+            blank($path) => null,
+            str_starts_with($path, 'http') => $path,
+            default => url('storage/'.$path),
+        });
     }
 
     public function kategori(): BelongsTo

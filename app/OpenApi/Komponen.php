@@ -79,6 +79,59 @@ use OpenApi\Attributes as OA;
     ],
 )]
 #[OA\Schema(
+    schema: 'ProdukInput',
+    required: ['nama_produk', 'id_kategori', 'id_satuan', 'harga_beli', 'harga_jual', 'stok', 'stok_minimum'],
+    properties: [
+        new OA\Property(property: 'nama_produk', type: 'string', example: 'Gula Pasir 1 kg'),
+        new OA\Property(property: 'id_kategori', type: 'integer', example: 1),
+        new OA\Property(property: 'id_satuan', type: 'integer', example: 2),
+        new OA\Property(property: 'harga_beli', type: 'number', example: 15500),
+        new OA\Property(property: 'harga_jual', type: 'number', example: 17500),
+        new OA\Property(property: 'stok', type: 'number', example: 24),
+        new OA\Property(property: 'stok_minimum', type: 'number', example: 5),
+        new OA\Property(property: 'barcode', type: 'string', nullable: true, example: '8992761100036', description: '8 sampai 13 digit angka'),
+        new OA\Property(property: 'tgl_kedaluwarsa', type: 'string', format: 'date', nullable: true),
+    ],
+)]
+#[OA\Schema(
+    schema: 'Kategori',
+    properties: [
+        new OA\Property(property: 'id_kategori', type: 'integer', example: 1),
+        new OA\Property(property: 'nama_kategori', type: 'string', example: 'Sembako'),
+        new OA\Property(property: 'ikon', type: 'string', nullable: true, example: 'rice_bowl'),
+        new OA\Property(property: 'warna_penanda', type: 'string', nullable: true, example: '#F59E0B'),
+        new OA\Property(property: 'jumlah_produk', type: 'integer', example: 7),
+    ],
+)]
+#[OA\Schema(
+    schema: 'KategoriInput',
+    required: ['nama_kategori'],
+    properties: [
+        new OA\Property(property: 'nama_kategori', type: 'string', example: 'Frozen Food'),
+        new OA\Property(property: 'ikon', type: 'string', nullable: true, example: 'ac_unit'),
+        new OA\Property(property: 'warna_penanda', type: 'string', nullable: true, example: '#3B82F6', description: 'Format #RRGGBB'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'Satuan',
+    properties: [
+        new OA\Property(property: 'id_satuan', type: 'integer', example: 2),
+        new OA\Property(property: 'nama_satuan', type: 'string', example: 'Kilogram'),
+        new OA\Property(property: 'singkatan', type: 'string', example: 'kg'),
+        new OA\Property(property: 'boleh_desimal', type: 'boolean', example: true),
+        new OA\Property(property: 'jumlah_produk', type: 'integer', example: 5),
+    ],
+)]
+#[OA\Schema(
+    schema: 'SatuanInput',
+    required: ['nama_satuan', 'singkatan', 'boleh_desimal'],
+    properties: [
+        new OA\Property(property: 'nama_satuan', type: 'string', example: 'Karung'),
+        new OA\Property(property: 'singkatan', type: 'string', example: 'krg'),
+        new OA\Property(property: 'boleh_desimal', type: 'boolean', example: false),
+    ],
+)]
+#[OA\Schema(
     schema: 'Keranjang',
     properties: [
         new OA\Property(property: 'items', type: 'array', items: new OA\Items(properties: [
@@ -174,6 +227,4 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'data', ref: '#/components/schemas/StatusToko'),
     ]),
 )]
-class Komponen
-{
-}
+class Komponen {}

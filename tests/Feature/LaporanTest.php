@@ -63,4 +63,74 @@ class LaporanTest extends TestCase
 
         $this->assertDatabaseHas('produk', ['nama_produk' => 'Produk Baru', 'stok' => 10]);
     }
+
+    public function test_impor_menolak_kategori_tidak_dikenal_dan_nama_ganda(): void
+    {
+        $csv = "nama,kategori,harga_beli,harga_jual,stok,satuan\n"
+            ."Barang Impor,Sembako,1000,1500,10,kg\n"
+            ."Barang Impor,Sembako,1000,1500,10,kg\n"
+            ."Barang Lain,Tidak Ada,1000,1500,10,kg\n"
+            ."Barang Rugi,Sembako,2000,1500,10,kg\n";
+
+        $this->postJson('/api/produk/impor', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv)])
+            ->assertOk()
+            ->assertJsonPath('data.berhasil', 1)
+            ->assertJsonPath('data.gagal', 3)
+            ->assertJsonPath('data.baris_gagal.0.alasan', 'Produk dengan nama ini sudah terdaftar')
+            ->assertJsonPath('data.baris_gagal.1.nama', 'Barang Lain')
+            ->assertJsonPath('data.produk_baru.0.nama_produk', 'Barang Impor');
+
+        $this->assertDatabaseMissing('kategori', ['nama_kategori' => 'Tidak Ada']);
+    }
+
+    public function test_impor_menyimpan_dan_memvalidasi_tanggal_kedaluwarsa(): void
+    {
+        $nanti = today()->addDays(10);
+        $csv = "nama,kategori,harga_beli,harga_jual,stok,satuan,tgl_kedaluwarsa
+"
+            ."Exp Iso,Sembako,1000,1500,10,kg,{$nanti->format('Y-m-d')}
+"
+            ."Exp Lokal,Sembako,1000,1500,10,kg,{$nanti->format('d/m/Y')}
+"
+            ."Exp Lewat,Sembako,1000,1500,10,kg,2020-01-01
+"
+            ."Exp Ngawur,Sembako,1000,1500,10,kg,31/02/2030
+";
+
+        $this->postJson('/api/produk/impor', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv)])
+            ->assertOk()
+            ->assertJsonPath('data.berhasil', 2)
+            ->assertJsonPath('data.gagal', 2);
+
+        foreach (['Exp Iso', 'Exp Lokal'] as $nama) {
+            $this->assertSame($nanti->toDateString(), Produk::firstWhere('nama_produk', $nama)->tgl_kedaluwarsa->toDateString());
+        }
+    }
+
+    public function test_impor_menolak_file_tanpa_kolom_wajib(): void
+    {
+        $csv = "nama,kategori\nBarang,Sembako\n";
+
+        $this->postJson('/api/produk/impor', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv)])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('file');
+    }
+
+    public function test_template_impor_bisa_diunduh_lalu_diimpor_kembali(): void
+    {
+        $csv = $this->get('/api/produk/impor/template?format=csv')->assertOk()->streamedContent();
+        $this->assertStringContainsString('stok_minimum', $csv);
+
+        $this->postJson('/api/produk/impor', ['file' => UploadedFile::fake()->createWithContent('t.csv', $csv)])
+            ->assertOk()
+            ->assertJsonPath('data.berhasil', 3);
+
+        $this->get('/api/produk/impor/template?format=xlsx')->assertOk()
+            ->assertDownload('template_impor_produk.xlsx');
+    }
+
+    public function test_ringkasan_menyertakan_transaksi_terbaru(): void
+    {
+        $this->getJson('/api/laporan/ringkasan')->assertOk()->assertJsonStructure(['data' => ['transaksi']]);
+    }
 }
