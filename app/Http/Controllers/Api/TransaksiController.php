@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutRequest;
+use App\Http\Resources\RiwayatTransaksiResource;
 use App\Http\Resources\StrukResource;
 use App\Models\Transaksi;
 use App\Services\CheckoutService;
@@ -15,6 +16,100 @@ class TransaksiController extends Controller
 {
     public function __construct(private CheckoutService $checkout)
     {
+    }
+
+    #[OA\Get(
+        path: '/api/transaksi',
+        operationId: 'riwayatTransaksi',
+        summary: 'Riwayat transaksi (layar Riwayat)',
+        description: <<<'TXT'
+            Daftar transaksi selesai, terbaru dulu. Kasir hanya melihat transaksi yang ia catat sendiri, pemilik melihat semua.
+            ringkasan dihitung dari seluruh transaksi di periode (bukan hanya halaman ini), untuk strip "Transaksi" dan "Total penjualan".
+            Pengelompokan per hari ("Hari ini", "Kemarin", ...) dilakukan di aplikasi dari field waktu.
+            TXT,
+        security: [['sanctum' => []]],
+        tags: ['Transaksi'],
+        parameters: [
+            new OA\Parameter(name: 'rentang', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['hari_ini', '7_hari', '30_hari'], default: 'hari_ini')),
+            new OA\Parameter(name: 'q', in: 'query', required: false, description: 'Cari nomor transaksi', schema: new OA\Schema(type: 'string'), example: 'TRX-261205'),
+            new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 20, maximum: 100)),
+            new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 1)),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Riwayat (berhalaman)', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'message', type: 'string', example: 'Riwayat transaksi berhasil diambil.'),
+                new OA\Property(property: 'data', type: 'array', items: new OA\Items(properties: [
+                    new OA\Property(property: 'id_transaksi', type: 'integer', example: 42),
+                    new OA\Property(property: 'no_transaksi', type: 'string', example: 'TRX-261205-003'),
+                    new OA\Property(property: 'waktu', type: 'string', format: 'date-time'),
+                    new OA\Property(property: 'total', type: 'number', example: 45000),
+                    new OA\Property(property: 'metode_bayar', type: 'string', enum: ['tunai', 'transfer', 'qris']),
+                    new OA\Property(property: 'nama_qris', type: 'string', nullable: true),
+                    new OA\Property(property: 'jumlah_item', type: 'number', example: 3),
+                    new OA\Property(property: 'kasir', properties: [
+                        new OA\Property(property: 'id_pengguna', type: 'integer'),
+                        new OA\Property(property: 'nama', type: 'string'),
+                    ], type: 'object'),
+                ])),
+                new OA\Property(property: 'meta', properties: [
+                    new OA\Property(property: 'current_page', type: 'integer'),
+                    new OA\Property(property: 'last_page', type: 'integer'),
+                    new OA\Property(property: 'per_page', type: 'integer'),
+                    new OA\Property(property: 'total', type: 'integer'),
+                ], type: 'object'),
+                new OA\Property(property: 'ringkasan', properties: [
+                    new OA\Property(property: 'jumlah_transaksi', type: 'integer', example: 12),
+                    new OA\Property(property: 'total_penjualan', type: 'number', example: 540000),
+                ], type: 'object'),
+            ])),
+            new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/Validasi', response: 422),
+        ],
+    )]
+    public function index(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'rentang' => ['nullable', 'in:hari_ini,7_hari,30_hari'],
+            'q' => ['nullable', 'string', 'max:30'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $mundur = ['hari_ini' => 0, '7_hari' => 6, '30_hari' => 29][$data['rentang'] ?? 'hari_ini'];
+        $dari = now()->subDays($mundur)->toDateString();
+        $sampai = now()->toDateString();
+
+        $pengguna = $request->user();
+        $cari = trim($data['q'] ?? '');
+
+        $query = Transaksi::selesaiAntara($dari, $sampai)
+            ->when($pengguna->peran !== 'pemilik', fn ($q) => $q->where('id_kasir', $pengguna->id_pengguna))
+            ->when($cari !== '', fn ($q) => $q->where('no_transaksi', 'like', "%{$cari}%"));
+
+        // Dihitung dari seluruh periode, sebelum dipotong per halaman.
+        $ringkasan = [
+            'jumlah_transaksi' => (clone $query)->count(),
+            'total_penjualan' => (float) (clone $query)->sum('total'),
+        ];
+
+        $halaman = $query
+            ->with(['kasir:id_pengguna,nama', 'qris'])
+            ->withSum('detail', 'qty')
+            ->orderByDesc('waktu')
+            ->orderByDesc('id_transaksi')
+            ->paginate($data['per_page'] ?? 20)
+            ->withQueryString();
+
+        return response()->json([
+            'message' => 'Riwayat transaksi berhasil diambil.',
+            'data' => RiwayatTransaksiResource::collection($halaman->getCollection())->resolve($request),
+            'meta' => [
+                'current_page' => $halaman->currentPage(),
+                'last_page' => $halaman->lastPage(),
+                'per_page' => $halaman->perPage(),
+                'total' => $halaman->total(),
+            ],
+            'ringkasan' => $ringkasan,
+        ]);
     }
 
     #[OA\Post(
