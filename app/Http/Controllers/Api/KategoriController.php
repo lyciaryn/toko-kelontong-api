@@ -48,6 +48,7 @@ class KategoriController extends Controller
                 new OA\Property(property: 'data', ref: '#/components/schemas/Kategori'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/Validasi', response: 422),
         ],
     )]
@@ -72,6 +73,7 @@ class KategoriController extends Controller
                 new OA\Property(property: 'data', ref: '#/components/schemas/Kategori'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/TidakDitemukan', response: 404),
             new OA\Response(ref: '#/components/responses/Validasi', response: 422),
         ],
@@ -96,6 +98,7 @@ class KategoriController extends Controller
                 new OA\Property(property: 'message', type: 'string', example: 'Kategori dihapus.'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/TidakDitemukan', response: 404),
             new OA\Response(response: 409, description: 'Kategori masih dipakai produk', content: new OA\JsonContent(properties: [
                 new OA\Property(property: 'message', type: 'string', example: 'Sembako masih dipakai 6 produk. Pindahkan produknya ke kategori lain dulu.'),

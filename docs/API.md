@@ -1,8 +1,14 @@
 # Panduan Penggunaan API Kasir — Toko Kelontong
 
-Dokumen ini menjelaskan cara memakai API backend untuk alur **kasir**: dari login, memilih produk, keranjang, pembayaran, sampai struk dan notifikasi. Urutannya mengikuti mockup aplikasi (3 langkah: Pilih produk → Keranjang → Bayar).
+Dokumen ini menjelaskan cara memakai API backend. Bagian utamanya mengikuti alur **kasir**: dari login, memilih produk, keranjang, pembayaran, sampai struk dan notifikasi (3 langkah di mockup: Pilih produk → Keranjang → Bayar). Fitur khusus **pemilik** (kelola kasir, beranda, laporan, impor produk) dirangkum di bagian 4 juga.
 
-Dokumentasi interaktif (bisa langsung dicoba): **http://localhost:8000/api/documentation** (Swagger).
+Ada tiga bentuk dokumentasi, isinya sama:
+
+| Bentuk | Lokasi | Kegunaan |
+|---|---|---|
+| Swagger (interaktif) | **http://localhost:8000/api/documentation** | Lihat semua endpoint, skema, contoh, dan coba langsung dari browser |
+| Berkas OpenAPI | `storage/api-docs/api-docs.json` | Dibuat dari anotasi di controller; bisa diimpor ke tool lain |
+| Koleksi Postman | `docs/postman/` | Impor ke Postman untuk mencoba semua endpoint (lihat [bagian 7](#7-memakai-koleksi-postman)) |
 
 ---
 
@@ -18,8 +24,14 @@ Dokumentasi interaktif (bisa langsung dicoba): **http://localhost:8000/api/docum
    - [Keranjang](#keranjang)
    - [Transaksi](#transaksi)
    - [Notifikasi](#notifikasi)
+   - [Profil akun](#profil-akun)
+   - [Kelola kasir (pemilik)](#kelola-kasir-pemilik)
+   - [Beranda & laporan (pemilik)](#beranda--laporan-pemilik)
+   - [Impor produk (pemilik)](#impor-produk-pemilik)
 5. [Kode status & pesan error](#5-kode-status--pesan-error)
 6. [Catatan untuk aplikasi Android](#6-catatan-untuk-aplikasi-android)
+7. [Memakai koleksi Postman](#7-memakai-koleksi-postman)
+8. [Memperbarui dokumentasi](#8-memperbarui-dokumentasi)
 
 ---
 
@@ -61,7 +73,7 @@ Lihat `database/seeders/PenggunaSeeder.php`. Ada satu akun **pemilik** dan satu 
   Accept: application/json
   Content-Type: application/json
   ```
-- **Autentikasi:** semua endpoint kecuali login butuh token Sanctum:
+- **Autentikasi:** semua endpoint kecuali login dan register butuh token Sanctum:
   ```
   Authorization: Bearer <token>
   ```
@@ -167,9 +179,19 @@ Respons `200`:
 | 423 | Akun terkunci sementara |
 | 429 | Terlalu banyak percobaan |
 
-#### `GET /user`
+#### `POST /auth/register`
 
-Data pengguna yang sedang login (nama, peran, dll.).
+Daftar akun **pemilik** baru (akun kasir dibuat pemilik lewat `POST /kasir`). Field: `nama`, `email`, `no_hp` (opsional), `password`, `password_confirmation` (min. 8 karakter). Respons `201` sama bentuknya dengan login, jadi aplikasi langsung masuk tanpa login ulang. `422` jika email sudah dipakai atau konfirmasi password tidak sama.
+
+#### `GET /auth/me`
+
+Data akun yang sedang login: `id_pengguna`, `nama`, `email`, `no_hp`, `peran`, `status`, `preferensi_notifikasi`. Panggil saat aplikasi dibuka untuk memastikan token masih berlaku.
+
+`GET /user` adalah alamat lama untuk hal yang sama dan sekarang mengembalikan respons yang persis sama dengan `GET /auth/me`. Untuk kode baru pakai `/auth/me`.
+
+#### `POST /auth/logout`
+
+Menghapus token yang sedang dipakai saja. Perangkat lain dengan akun yang sama tetap masuk.
 
 ---
 
@@ -569,15 +591,80 @@ Tandai sudah dibaca. Respons `200` berisi notifikasi tersebut dengan `dibaca: tr
 
 ---
 
+### Profil akun
+
+Berlaku untuk pemilik dan kasir, mengubah akun yang sedang login.
+
+| Endpoint | Body | Keterangan |
+|---|---|---|
+| `PATCH /auth/profil` | `nama`, `no_hp` | Email dan peran tidak bisa diubah |
+| `PUT /auth/password` | `password_lama`, `password_baru`, `password_baru_confirmation` | Perangkat lain otomatis logout; token yang dipakai tetap berlaku. `422` jika password lama salah |
+| `PATCH /auth/notifikasi` | `{ "preferensi_notifikasi": { "tutup_kas": false } }` | Kirim kunci yang mau diubah saja. Kunci: `stok_menipis`, `kedaluwarsa`, `transaksi_besar`, `tutup_kas` |
+
+---
+
+### Kelola kasir (pemilik)
+
+Semua endpoint di bawah ini menolak akun kasir dengan `403`. `{id}` adalah `id_pengguna` kasir; id milik pemilik dianggap tidak ada (`404`).
+
+| Endpoint | Body | Keterangan |
+|---|---|---|
+| `GET /kasir?cari=` | — | Daftar kasir urut nama, plus `total_transaksi`, `transaksi_hari_ini`, `omzet_hari_ini` |
+| `POST /kasir` | `nama`, `email`, `no_hp`, `password`, `password_confirmation` | `201`, kasir langsung aktif |
+| `PATCH /kasir/{id}` | `nama`, `no_hp` | |
+| `PATCH /kasir/{id}/status` | `status`: `aktif` / `nonaktif` | Nonaktif = semua sesi kasir itu langsung berakhir |
+| `POST /kasir/{id}/reset-password` | `password_baru`, `password_baru_confirmation` | Juga membuka kunci login dan mengakhiri sesi kasir |
+| `DELETE /kasir/{id}` | — | `409` jika kasir sudah punya transaksi (nonaktifkan saja) |
+
+---
+
+### Beranda & laporan (pemilik)
+
+| Endpoint | Keterangan |
+|---|---|
+| `GET /dashboard` | Beranda pemilik: `omzet`, `laba`, `jumlah_transaksi`, `item_terjual` hari ini, `omzet_kemarin` (sampai jam yang sama, untuk "vs kemarin"), `grafik` omzet 30 hari, `terlaris_7_hari` (3 produk), `stok_menipis`, `nama_toko` |
+| `GET /laporan/ringkasan?dari=&sampai=` | Ringkasan periode (default 30 hari terakhir): omzet, laba, jumlah transaksi, `per_metode`, `produk_terlaris` (5), dan 4 transaksi terbaru |
+| `GET /laporan/ekspor?dari=&sampai=&format=xlsx` | Unduh berkas `laporan_<dari>_<sampai>.xlsx` atau `.csv` |
+| `GET /produk/stok-menipis` | Produk dengan stok ≤ stok minimum. **Boleh juga untuk kasir** (badge beranda kasir) |
+
+Tanggal memakai format `YYYY-MM-DD`. Transaksi yang dibatalkan tidak dihitung. Catatan: `per_metode[].total` dan `produk_terlaris[].qty` saat ini dikirim sebagai teks desimal (mis. `"8236000.00"`), jadi ubah ke angka di aplikasi.
+
+---
+
+### Impor produk (pemilik)
+
+| Endpoint | Keterangan |
+|---|---|
+| `GET /produk/impor/template?format=xlsx` | Unduh contoh berkas dengan judul kolom yang benar |
+| `POST /produk/impor` | Kirim sebagai `multipart/form-data` dengan field `file` (xlsx/xls/csv, maks. 5 MB) |
+
+Kolom wajib: `nama`, `kategori`, `harga_beli`, `harga_jual`, `stok`, `satuan`. Opsional: `barcode`, `stok_minimum`, `tgl_kedaluwarsa`. Kategori dan satuan harus sudah ada. Baris yang gagal dilewati dan dijelaskan di `data.baris_gagal`, baris lain tetap tersimpan:
+
+```json
+{
+  "message": "Impor selesai: 1 baris berhasil, 1 gagal.",
+  "data": {
+    "berhasil": 1,
+    "gagal": 1,
+    "baris_gagal": [{ "baris": 3, "nama": "Kopi X", "alasan": "Kategori “Tidak Ada” tidak ditemukan" }],
+    "produk_baru": [{ "nama_produk": "Beras Pandan 5 kg", "harga_jual": 78000 }]
+  }
+}
+```
+
+Untuk endpoint **kategori, satuan, tambah/ubah/hapus produk, dan foto produk** (juga khusus pemilik), lihat Swagger: semuanya lengkap dengan contoh request dan respons.
+
+---
+
 ## 5. Kode status & pesan error
 
 | Kode | Arti | Yang dilakukan aplikasi |
 |---|---|---|
 | 200 / 201 | Berhasil | — |
-| 401 | Token tidak ada/kedaluwarsa (`Unauthenticated.`) | Hapus token, kembali ke layar login |
-| 403 | Tidak punya izin | Tampilkan `message` |
+| 401 | Token tidak ada/kedaluwarsa (`Sesi berakhir. Silakan login kembali.`) | Hapus token, kembali ke layar login |
+| 403 | Akun nonaktif saat login, atau kasir membuka fitur khusus pemilik (`Anda tidak punya akses ke fitur ini.`) | Tampilkan `message` |
 | 404 | Data tidak ditemukan | Tampilkan `message` |
-| 409 | Bentrok dengan kasir lain | Coba lagi dengan **`id_permintaan` yang sama** |
+| 409 | Bentrok: transaksi diproses kasir lain (coba lagi dengan **`id_permintaan` yang sama**), atau data masih dipakai (hapus kategori/satuan yang masih punya produk, hapus kasir yang sudah punya transaksi) | Tampilkan `message` |
 | 422 | Input ditolak | Tampilkan `message` atau `errors.<field>[0]` |
 | 423 | Toko tutup / akun terkunci | Tampilkan `message`, kunci tombol transaksi |
 | 429 | Terlalu banyak request | Tunggu sebentar |
@@ -596,3 +683,29 @@ Tidak bisa terhubung (server mati/tanpa internet) → tampilkan "Tidak dapat ter
 5. **Setelah transaksi berhasil**, keranjang di server sudah kosong. Muat ulang `GET /produk` karena stok berubah, dan `GET /notifikasi?belum_dibaca=1` untuk pop-up stok.
 6. **Kasir tidak pernah menerima `harga_beli` dan `laba_kotor`**, jadi jangan menampilkan field itu tanpa mengecek keberadaannya.
 7. Notifikasi belum dikirim lewat push (FCM). Ambil dengan polling `GET /notifikasi?belum_dibaca=1`, mis. setelah transaksi dan saat membuka beranda.
+
+---
+
+## 7. Memakai koleksi Postman
+
+1. Buka Postman → **Import** → pilih kedua berkas di folder `docs/postman/`:
+   - `toko-kelontong-api.postman_collection.json` (47 request, dikelompokkan per fitur)
+   - `toko-kelontong-lokal.postman_environment.json` (variabel `base_url`, `token`, `peran`)
+2. Pilih environment **Toko Kelontong - Lokal** di pojok kanan atas. Ubah `base_url` jika server tidak di `http://localhost:8000`.
+3. Jalankan **Auth › Login dan dapatkan token API**. Contoh body memakai akun pemilik dummy supaya semua endpoint bisa dicoba. Token otomatis disimpan ke variabel `{{token}}` dan dipakai semua request lain (otorisasi Bearer diatur di level koleksi).
+4. Untuk mencoba sebagai kasir, ganti email di body login menjadi `kasir@toko.test` lalu kirim ulang.
+
+Setiap request sudah berisi contoh body, parameter path, dan parameter query (yang opsional dalam keadaan tidak dicentang). Tab **Examples** di tiap request berisi contoh respons sukses dan error, sama dengan di Swagger.
+
+---
+
+## 8. Memperbarui dokumentasi
+
+Sumber dokumentasi adalah anotasi `#[OA\...]` di atas setiap method controller (`app/Http/Controllers/Api/`) dan skema bersama di `app/OpenApi/Komponen.php`. Setelah menambah atau mengubah endpoint:
+
+```bash
+php artisan l5-swagger:generate   # perbarui storage/api-docs/api-docs.json (Swagger)
+php artisan dokumentasi:postman   # perbarui koleksi Postman dari berkas di atas
+```
+
+Commit ketiga berkas hasilnya bersama perubahan kode supaya Swagger dan Postman tidak ketinggalan.

@@ -33,6 +33,7 @@ class FotoProdukController extends Controller
                 new OA\Property(property: 'data', ref: '#/components/schemas/Produk'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/TidakDitemukan', response: 404),
             new OA\Response(ref: '#/components/responses/Validasi', response: 422),
         ],
@@ -57,6 +58,7 @@ class FotoProdukController extends Controller
                 new OA\Property(property: 'data', ref: '#/components/schemas/Produk'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/TidakDitemukan', response: 404),
         ],
     )]
