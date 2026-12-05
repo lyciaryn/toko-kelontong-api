@@ -49,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/keranjang', [KeranjangController::class, 'kosongkan']);
 
     // Langkah 3: bayar & struk
+    Route::get('/transaksi', [TransaksiController::class, 'index']);
     Route::post('/transaksi', [TransaksiController::class, 'store']);
     Route::get('/transaksi/{transaksi}', [TransaksiController::class, 'show'])->whereNumber('transaksi');
 

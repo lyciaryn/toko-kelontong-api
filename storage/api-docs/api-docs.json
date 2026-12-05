@@ -113,6 +113,129 @@
                 }
             }
         },
+        "/api/produk/{id_produk}/foto": {
+            "post": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Unggah atau ganti foto produk (pemilik)",
+                "description": "multipart/form-data dengan kolom foto (JPG atau PNG, maksimal 2 MB). Foto lama otomatis dihapus.",
+                "operationId": "unggahFotoProduk",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "foto": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "foto"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Foto tersimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Foto produk disimpan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Produk"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Hapus foto produk (pemilik)",
+                "operationId": "hapusFotoProduk",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Foto dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Foto produk dihapus."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Produk"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/kategori": {
             "get": {
                 "tags": [
@@ -132,31 +255,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id_kategori": {
-                                                        "type": "integer",
-                                                        "example": 1
-                                                    },
-                                                    "nama_kategori": {
-                                                        "type": "string",
-                                                        "example": "Sembako"
-                                                    },
-                                                    "ikon": {
-                                                        "type": "string",
-                                                        "nullable": true,
-                                                        "example": "rice_bowl"
-                                                    },
-                                                    "warna_penanda": {
-                                                        "type": "string",
-                                                        "nullable": true,
-                                                        "example": "#F59E0B"
-                                                    },
-                                                    "jumlah_produk": {
-                                                        "type": "integer",
-                                                        "example": 7
-                                                    }
-                                                }
+                                                "$ref": "#/components/schemas/Kategori"
                                             }
                                         },
                                         "total_produk": {
@@ -171,6 +270,182 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Tambah kategori (pemilik)",
+                "operationId": "tambahKategori",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/KategoriInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Kategori dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Kategori Frozen Food dibuat."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Kategori"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/kategori/{id_kategori}": {
+            "put": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Ubah kategori (pemilik)",
+                "operationId": "ubahKategori",
+                "parameters": [
+                    {
+                        "name": "id_kategori",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/KategoriInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Kategori diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Kategori diperbarui."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Kategori"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Hapus kategori (pemilik)",
+                "description": "Ditolak dengan 409 jika kategori masih dipakai produk.",
+                "operationId": "hapusKategori",
+                "parameters": [
+                    {
+                        "name": "id_kategori",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Kategori dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Kategori dihapus."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "409": {
+                        "description": "Kategori masih dipakai produk",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Sembako masih dipakai 6 produk. Pindahkan produknya ke kategori lain dulu."
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -463,7 +738,7 @@
                     "Notifikasi"
                 ],
                 "summary": "Notifikasi milik pengguna yang login",
-                "description": "Untuk pop-up setelah transaksi (mis. \"Gula Pasir habis\") dan badge lonceng. Ambil yang belum dibaca dengan belum_dibaca=1. Urut terbaru dulu.",
+                "description": "Untuk pop-up setelah transaksi (mis. \"Gula Pasir habis\") dan badge lonceng. Ambil yang belum dibaca dengan belum_dibaca=1. Urut terbaru dulu. Notifikasi kedaluwarsa (7 hari sebelumnya) dibuat saat daftar ini diminta.",
                 "operationId": "daftarNotifikasi",
                 "parameters": [
                     {
@@ -628,6 +903,20 @@
                         }
                     },
                     {
+                        "name": "urut",
+                        "in": "query",
+                        "description": "nama (A-Z) atau terbaru",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "nama",
+                                "terbaru"
+                            ],
+                            "default": "nama"
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "required": false,
@@ -656,6 +945,56 @@
                                         },
                                         "meta": {
                                             "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Tambah produk (pemilik)",
+                "description": "Foto diunggah terpisah lewat POST /api/produk/{id_produk}/foto.",
+                "operationId": "tambahProduk",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProdukInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Produk dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Produk berhasil ditambahkan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Produk"
                                         }
                                     }
                                 }
@@ -716,6 +1055,328 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Ubah produk (pemilik)",
+                "operationId": "ubahProduk",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProdukInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Produk diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Produk berhasil diperbarui."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Produk"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Hapus produk (pemilik)",
+                "description": "Produk disembunyikan (soft delete) sehingga riwayat transaksi tetap utuh. Barcode dibebaskan untuk dipakai produk lain.",
+                "operationId": "hapusProduk",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Produk dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Produk berhasil dihapus."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/satuan": {
+            "get": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Daftar satuan beserta jumlah produknya",
+                "operationId": "daftarSatuan",
+                "responses": {
+                    "200": {
+                        "description": "Daftar satuan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Satuan"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Tambah satuan (pemilik)",
+                "operationId": "tambahSatuan",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SatuanInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Satuan dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Satuan Karung dibuat."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Satuan"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/satuan/{id_satuan}": {
+            "put": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Ubah satuan (pemilik)",
+                "operationId": "ubahSatuan",
+                "parameters": [
+                    {
+                        "name": "id_satuan",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SatuanInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Satuan diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Satuan diperbarui."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Satuan"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Hapus satuan (pemilik)",
+                "description": "Ditolak dengan 409 jika satuan masih dipakai produk.",
+                "operationId": "hapusSatuan",
+                "parameters": [
+                    {
+                        "name": "id_satuan",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Satuan dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Satuan dihapus."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "409": {
+                        "description": "Satuan masih dipakai produk",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Kilogram masih dipakai 5 produk. Pindahkan produknya ke satuan lain dulu."
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -796,6 +1457,169 @@
             }
         },
         "/api/transaksi": {
+            "get": {
+                "tags": [
+                    "Transaksi"
+                ],
+                "summary": "Riwayat transaksi (layar Riwayat)",
+                "description": "Daftar transaksi selesai, terbaru dulu. Kasir hanya melihat transaksi yang ia catat sendiri, pemilik melihat semua.\nringkasan dihitung dari seluruh transaksi di periode (bukan hanya halaman ini), untuk strip \"Transaksi\" dan \"Total penjualan\".\nPengelompokan per hari (\"Hari ini\", \"Kemarin\", ...) dilakukan di aplikasi dari field waktu.",
+                "operationId": "riwayatTransaksi",
+                "parameters": [
+                    {
+                        "name": "rentang",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "hari_ini",
+                                "7_hari",
+                                "30_hari"
+                            ],
+                            "default": "hari_ini"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Cari nomor transaksi",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "TRX-261205"
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Riwayat (berhalaman)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Riwayat transaksi berhasil diambil."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id_transaksi": {
+                                                        "type": "integer",
+                                                        "example": 42
+                                                    },
+                                                    "no_transaksi": {
+                                                        "type": "string",
+                                                        "example": "TRX-261205-003"
+                                                    },
+                                                    "waktu": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "total": {
+                                                        "type": "number",
+                                                        "example": 45000
+                                                    },
+                                                    "metode_bayar": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "tunai",
+                                                            "transfer",
+                                                            "qris"
+                                                        ]
+                                                    },
+                                                    "nama_qris": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "jumlah_item": {
+                                                        "type": "number",
+                                                        "example": 3
+                                                    },
+                                                    "kasir": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id_pengguna": {
+                                                                "type": "integer"
+                                                            },
+                                                            "nama": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        },
+                                        "ringkasan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "jumlah_transaksi": {
+                                                    "type": "integer",
+                                                    "example": 12
+                                                },
+                                                "total_penjualan": {
+                                                    "type": "number",
+                                                    "example": 540000
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
             "post": {
                 "tags": [
                     "Transaksi"
@@ -1235,6 +2059,161 @@
                         }
                     }
                 }
+            },
+            "ProdukInput": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "nama_produk": {
+                        "type": "string",
+                        "example": "Gula Pasir 1 kg"
+                    },
+                    "id_kategori": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "id_satuan": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "harga_beli": {
+                        "type": "number",
+                        "example": 15500
+                    },
+                    "harga_jual": {
+                        "type": "number",
+                        "example": 17500
+                    },
+                    "stok": {
+                        "type": "number",
+                        "example": 24
+                    },
+                    "stok_minimum": {
+                        "type": "number",
+                        "example": 5
+                    },
+                    "barcode": {
+                        "type": "string",
+                        "description": "8 sampai 13 digit angka",
+                        "nullable": true,
+                        "example": "8992761100036"
+                    },
+                    "tgl_kedaluwarsa": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "nama_produk",
+                    "id_kategori",
+                    "id_satuan",
+                    "harga_beli",
+                    "harga_jual",
+                    "stok",
+                    "stok_minimum"
+                ]
+            },
+            "Kategori": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_kategori": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nama_kategori": {
+                        "type": "string",
+                        "example": "Sembako"
+                    },
+                    "ikon": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "rice_bowl"
+                    },
+                    "warna_penanda": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "#F59E0B"
+                    },
+                    "jumlah_produk": {
+                        "type": "integer",
+                        "example": 7
+                    }
+                }
+            },
+            "KategoriInput": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "nama_kategori": {
+                        "type": "string",
+                        "example": "Frozen Food"
+                    },
+                    "ikon": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "ac_unit"
+                    },
+                    "warna_penanda": {
+                        "type": "string",
+                        "description": "Format #RRGGBB",
+                        "nullable": true,
+                        "example": "#3B82F6"
+                    }
+                },
+                "required": [
+                    "nama_kategori"
+                ]
+            },
+            "Satuan": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_satuan": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "nama_satuan": {
+                        "type": "string",
+                        "example": "Kilogram"
+                    },
+                    "singkatan": {
+                        "type": "string",
+                        "example": "kg"
+                    },
+                    "boleh_desimal": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "jumlah_produk": {
+                        "type": "integer",
+                        "example": 5
+                    }
+                }
+            },
+            "SatuanInput": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "nama_satuan": {
+                        "type": "string",
+                        "example": "Karung"
+                    },
+                    "singkatan": {
+                        "type": "string",
+                        "example": "krg"
+                    },
+                    "boleh_desimal": {
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "required": [
+                    "nama_satuan",
+                    "singkatan",
+                    "boleh_desimal"
+                ]
             },
             "Keranjang": {
                 "type": "object",
