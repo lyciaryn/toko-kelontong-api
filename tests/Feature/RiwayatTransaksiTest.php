@@ -58,7 +58,8 @@ class RiwayatTransaksiTest extends TestCase
             ->getJson('/api/transaksi')
             ->assertOk()
             ->assertJsonPath('data.*.no_transaksi', ['TRX-A2', 'TRX-A1'])
-            ->assertJsonPath('ringkasan.total_penjualan', 25000);
+            ->assertJsonPath('ringkasan.total_penjualan', 25000)
+            ->assertJsonPath('ringkasan.jumlah_item', 3.5);
     }
 
     public function test_filter_rentang_7_dan_30_hari(): void

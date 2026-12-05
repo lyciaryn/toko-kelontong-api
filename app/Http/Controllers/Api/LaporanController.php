@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProdukResource;
 use App\Models\DetailTransaksi;
+use App\Models\PengaturanToko;
 use App\Models\Produk;
 use App\Models\Transaksi;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +36,17 @@ class LaporanController extends Controller
 
         return response()->json([
             'message' => 'Dashboard berhasil diambil.',
-            'data' => $this->hitung($hari, $hari) + ['stok_menipis' => $this->daftarStokMenipis()],
+            'data' => $this->hitung($hari, $hari) + [
+                'nama_toko' => PengaturanToko::query()->value('nama_toko'),
+                'item_terjual' => (float) DetailTransaksi::whereHas('transaksi', fn ($q) => $q->selesaiAntara($hari, $hari))->sum('qty'),
+                // Pembanding "vs kemarin di jam yang sama": omzet kemarin dari 00:00 sampai jam sekarang.
+                'omzet_kemarin' => (float) Transaksi::where('status', 'selesai')
+                    ->whereBetween('waktu', [now()->subDay()->startOfDay(), now()->subDay()])
+                    ->sum('total'),
+                'grafik' => $this->grafikHarian(30),
+                'terlaris_7_hari' => $this->terlaris(now()->subDays(6)->toDateString(), $hari, 3),
+                'stok_menipis' => $this->daftarStokMenipis(),
+            ],
         ]);
     }
 
@@ -91,6 +102,39 @@ class LaporanController extends Controller
                 'kasir' => $t->kasir->nama,
                 'total' => (float) $t->total,
             ])
+            ->all();
+    }
+
+    /** Omzet per hari untuk grafik Beranda. Hari tanpa transaksi tetap dikirim dengan nilai 0. */
+    private function grafikHarian(int $jumlahHari): array
+    {
+        $dari = now()->subDays($jumlahHari - 1)->toDateString();
+        $perHari = Transaksi::selesaiAntara($dari, now()->toDateString())
+            ->selectRaw('DATE(waktu) AS tanggal, SUM(total) AS omzet, COUNT(*) AS jumlah')
+            ->groupBy('tanggal')
+            ->get()
+            ->keyBy('tanggal');
+
+        return collect(range($jumlahHari - 1, 0))->map(function ($mundur) use ($perHari) {
+            $tanggal = now()->subDays($mundur)->toDateString();
+
+            return [
+                'tanggal' => $tanggal,
+                'omzet' => (float) ($perHari[$tanggal]->omzet ?? 0),
+                'jumlah_transaksi' => (int) ($perHari[$tanggal]->jumlah ?? 0),
+            ];
+        })->all();
+    }
+
+    private function terlaris(string $dari, string $sampai, int $batas): array
+    {
+        return DetailTransaksi::whereHas('transaksi', fn ($q) => $q->selesaiAntara($dari, $sampai))
+            ->selectRaw('nama_produk, satuan, SUM(qty) AS qty')
+            ->groupBy('nama_produk', 'satuan')
+            ->orderByDesc('qty')
+            ->limit($batas)
+            ->get()
+            ->map(fn ($d) => ['nama_produk' => $d->nama_produk, 'satuan' => $d->satuan, 'qty' => (float) $d->qty])
             ->all();
     }
 

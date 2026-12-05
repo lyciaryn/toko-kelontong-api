@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutRequest;
 use App\Http\Resources\RiwayatTransaksiResource;
 use App\Http\Resources\StrukResource;
+use App\Models\DetailTransaksi;
 use App\Models\Transaksi;
 use App\Services\CheckoutService;
 use Illuminate\Http\JsonResponse;
@@ -60,6 +61,7 @@ class TransaksiController extends Controller
                 new OA\Property(property: 'ringkasan', properties: [
                     new OA\Property(property: 'jumlah_transaksi', type: 'integer', example: 12),
                     new OA\Property(property: 'total_penjualan', type: 'number', example: 540000),
+                    new OA\Property(property: 'jumlah_item', type: 'number', example: 63),
                 ], type: 'object'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
@@ -89,6 +91,7 @@ class TransaksiController extends Controller
         $ringkasan = [
             'jumlah_transaksi' => (clone $query)->count(),
             'total_penjualan' => (float) (clone $query)->sum('total'),
+            'jumlah_item' => (float) DetailTransaksi::whereIn('id_transaksi', (clone $query)->select('id_transaksi'))->sum('qty'),
         ];
 
         $halaman = $query
