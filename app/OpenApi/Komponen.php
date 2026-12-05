@@ -201,10 +201,94 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
     ],
 )]
+#[OA\Schema(
+    schema: 'Akun',
+    description: 'Data akun yang sedang login',
+    properties: [
+        new OA\Property(property: 'id_pengguna', type: 'integer', example: 1),
+        new OA\Property(property: 'nama', type: 'string', example: 'Pemilik Toko'),
+        new OA\Property(property: 'email', type: 'string', format: 'email', example: 'pemilik@toko.test'),
+        new OA\Property(property: 'no_hp', type: 'string', nullable: true, example: '081332297095'),
+        new OA\Property(property: 'peran', type: 'string', enum: ['pemilik', 'kasir'], example: 'pemilik'),
+        new OA\Property(property: 'status', type: 'string', enum: ['aktif', 'nonaktif'], example: 'aktif'),
+        new OA\Property(property: 'preferensi_notifikasi', ref: '#/components/schemas/PreferensiNotifikasi'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'PreferensiNotifikasi',
+    description: 'Jenis notifikasi yang dinyalakan untuk akun ini',
+    properties: [
+        new OA\Property(property: 'stok_menipis', type: 'boolean', example: true),
+        new OA\Property(property: 'kedaluwarsa', type: 'boolean', example: true),
+        new OA\Property(property: 'transaksi_besar', type: 'boolean', example: true),
+        new OA\Property(property: 'tutup_kas', type: 'boolean', example: false),
+    ],
+)]
+#[OA\Schema(
+    schema: 'TokenLogin',
+    properties: [
+        new OA\Property(property: 'token', type: 'string', example: '1|AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcd'),
+        new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
+        new OA\Property(property: 'pengguna', type: 'object', properties: [
+            new OA\Property(property: 'id_pengguna', type: 'integer', example: 1),
+            new OA\Property(property: 'nama', type: 'string', example: 'Pemilik Toko'),
+            new OA\Property(property: 'email', type: 'string', example: 'pemilik@toko.test'),
+            new OA\Property(property: 'peran', type: 'string', enum: ['pemilik', 'kasir'], example: 'pemilik'),
+        ]),
+    ],
+)]
+#[OA\Schema(
+    schema: 'Kasir',
+    properties: [
+        new OA\Property(property: 'id_pengguna', type: 'integer', example: 2),
+        new OA\Property(property: 'nama', type: 'string', example: 'Kasir Utama'),
+        new OA\Property(property: 'email', type: 'string', format: 'email', example: 'kasir@toko.test'),
+        new OA\Property(property: 'no_hp', type: 'string', nullable: true, example: '082562159321'),
+        new OA\Property(property: 'status', type: 'string', enum: ['aktif', 'nonaktif'], example: 'aktif'),
+        new OA\Property(property: 'terkunci_sampai', type: 'string', format: 'date-time', nullable: true, example: null, description: 'Terisi jika akun dikunci karena 5x salah password'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'KasirDiDaftar',
+    description: 'Satu baris di layar Kelola Kasir, dengan ringkasan aktivitasnya',
+    allOf: [
+        new OA\Schema(ref: '#/components/schemas/Kasir'),
+        new OA\Schema(properties: [
+            new OA\Property(property: 'gagal_login', type: 'integer', example: 0),
+            new OA\Property(property: 'total_transaksi', type: 'integer', example: 140),
+            new OA\Property(property: 'transaksi_hari_ini', type: 'integer', example: 6),
+            new OA\Property(property: 'omzet_hari_ini', type: 'number', example: 372000),
+        ]),
+    ],
+)]
+#[OA\Schema(
+    schema: 'RingkasanPenjualan',
+    description: 'Angka penjualan untuk satu periode. Transaksi yang dibatalkan tidak dihitung.',
+    properties: [
+        new OA\Property(property: 'omzet', type: 'number', example: 16812500),
+        new OA\Property(property: 'jumlah_transaksi', type: 'integer', example: 270),
+        new OA\Property(property: 'laba', type: 'number', example: 3242200, description: 'Laba kotor: (harga jual − harga beli) × qty'),
+        new OA\Property(property: 'per_metode', type: 'array', items: new OA\Items(properties: [
+            new OA\Property(property: 'metode_bayar', type: 'string', enum: ['tunai', 'transfer', 'qris'], example: 'tunai'),
+            new OA\Property(property: 'jumlah', type: 'integer', example: 135),
+            new OA\Property(property: 'total', type: 'string', example: '8236000.00', description: 'Dikirim sebagai teks desimal; ubah ke angka di aplikasi'),
+        ])),
+        new OA\Property(property: 'produk_terlaris', type: 'array', description: '5 produk dengan qty terjual terbanyak', items: new OA\Items(properties: [
+            new OA\Property(property: 'nama_produk', type: 'string', example: 'Permen Mint'),
+            new OA\Property(property: 'qty', type: 'string', example: '75.00', description: 'Dikirim sebagai teks desimal'),
+            new OA\Property(property: 'total', type: 'number', example: 375000),
+        ])),
+    ],
+)]
 #[OA\Response(
     response: 'TidakLogin',
     description: 'Belum login atau token tidak valid',
-    content: new OA\JsonContent(properties: [new OA\Property(property: 'message', type: 'string', example: 'Unauthenticated.')]),
+    content: new OA\JsonContent(properties: [new OA\Property(property: 'message', type: 'string', example: 'Sesi berakhir. Silakan login kembali.')]),
+)]
+#[OA\Response(
+    response: 'BukanPemilik',
+    description: 'Login sebagai kasir, padahal fitur ini khusus pemilik',
+    content: new OA\JsonContent(properties: [new OA\Property(property: 'message', type: 'string', example: 'Anda tidak punya akses ke fitur ini.')]),
 )]
 #[OA\Response(
     response: 'TidakDitemukan',

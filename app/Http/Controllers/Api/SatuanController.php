@@ -43,6 +43,7 @@ class SatuanController extends Controller
                 new OA\Property(property: 'data', ref: '#/components/schemas/Satuan'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/Validasi', response: 422),
         ],
     )]
@@ -67,6 +68,7 @@ class SatuanController extends Controller
                 new OA\Property(property: 'data', ref: '#/components/schemas/Satuan'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/TidakDitemukan', response: 404),
             new OA\Response(ref: '#/components/responses/Validasi', response: 422),
         ],
@@ -91,6 +93,7 @@ class SatuanController extends Controller
                 new OA\Property(property: 'message', type: 'string', example: 'Satuan dihapus.'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+            new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/TidakDitemukan', response: 404),
             new OA\Response(response: 409, description: 'Satuan masih dipakai produk', content: new OA\JsonContent(properties: [
                 new OA\Property(property: 'message', type: 'string', example: 'Kilogram masih dipakai 5 produk. Pindahkan produknya ke satuan lain dulu.'),

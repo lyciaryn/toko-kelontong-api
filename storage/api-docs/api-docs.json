@@ -2,16 +2,134 @@
     "openapi": "3.0.0",
     "info": {
         "title": "Toko Kelontong API",
-        "description": "Backend untuk aplikasi kasir toko kelontong. Login dulu lewat POST /api/auth/login, salin token-nya, lalu klik tombol Authorize.",
+        "description": "Backend untuk aplikasi kasir toko kelontong.\n\nCara mencoba: login dulu lewat POST /api/auth/login (akun dummy pemilik@toko.test atau kasir@toko.test, password: password), salin token-nya, lalu klik tombol Authorize.\n\nSemua respons berbentuk JSON yang seragam: {\"message\": \"...\", \"data\": ...}. Error validasi (422) menambahkan \"errors\" per field. Endpoint bertanda (pemilik) menolak akun kasir dengan 403.",
         "version": "1.0.0"
     },
+    "servers": [
+        {
+            "url": "http://localhost:8000",
+            "description": "Laptop (php artisan serve)"
+        },
+        {
+            "url": "http://10.0.2.2:8000",
+            "description": "Dari emulator Android"
+        }
+    ],
     "paths": {
+        "/api/auth/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Registrasi akun pemilik toko",
+                "description": "Akun yang dibuat lewat endpoint ini selalu berperan pemilik. Akun kasir dibuat pemilik lewat POST /api/kasir. Dibatasi 10 permintaan per menit. Token langsung dikirim sehingga aplikasi tidak perlu login lagi.",
+                "operationId": "register",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "maxLength": 100,
+                                        "example": "Budi Santoso"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 150,
+                                        "example": "budi@toko.test"
+                                    },
+                                    "no_hp": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 20,
+                                        "example": "081234567890"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8,
+                                        "example": "rahasia123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "rahasia123"
+                                    }
+                                },
+                                "required": [
+                                    "nama",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Akun pemilik dibuat dan langsung login",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Registrasi Sukses."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TokenLogin"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Input tidak valid, mis. email sudah terdaftar atau konfirmasi password tidak sama",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Email sudah dipakai. (dan 1 kesalahan lainnya)"
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "email": [
+                                                    "Email sudah dipakai."
+                                                ],
+                                                "password": [
+                                                    "Konfirmasi password tidak sama."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Terlalu banyak percobaan, tunggu satu menit"
+                    }
+                }
+            }
+        },
         "/api/auth/login": {
             "post": {
                 "tags": [
                     "Auth"
                 ],
                 "summary": "Login dan dapatkan token API",
+                "description": "Berlaku untuk pemilik dan kasir. Simpan data.token, lalu kirim di setiap request berikutnya sebagai header Authorization: Bearer <token>. Lihat data.pengguna.peran untuk menentukan menu yang ditampilkan.",
                 "operationId": "login",
                 "requestBody": {
                     "content": {
@@ -22,7 +140,7 @@
                                     "email": {
                                         "type": "string",
                                         "format": "email",
-                                        "example": "kasir@toko.test"
+                                        "example": "pemilik@toko.test"
                                     },
                                     "password": {
                                         "type": "string",
@@ -31,6 +149,7 @@
                                     },
                                     "nama_perangkat": {
                                         "type": "string",
+                                        "description": "Nama perangkat untuk token ini (opsional)",
                                         "nullable": true,
                                         "example": "Android Kasir"
                                     }
@@ -57,41 +176,7 @@
                                             "example": "Login berhasil."
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "token": {
-                                                    "type": "string",
-                                                    "example": "1|AbCdEf..."
-                                                },
-                                                "token_type": {
-                                                    "type": "string",
-                                                    "example": "Bearer"
-                                                },
-                                                "pengguna": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "id_pengguna": {
-                                                            "type": "integer",
-                                                            "example": 2
-                                                        },
-                                                        "nama": {
-                                                            "type": "string",
-                                                            "example": "Kasir Utama"
-                                                        },
-                                                        "email": {
-                                                            "type": "string",
-                                                            "example": "kasir@toko.test"
-                                                        },
-                                                        "peran": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "pemilik",
-                                                                "kasir"
-                                                            ]
-                                                        }
-                                                    }
-                                                }
-                                            }
+                                            "$ref": "#/components/schemas/TokenLogin"
                                         }
                                     }
                                 }
@@ -99,18 +184,175 @@
                         }
                     },
                     "401": {
-                        "description": "Email atau password salah"
+                        "description": "Email atau password salah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Email atau password salah."
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     },
                     "403": {
-                        "description": "Akun nonaktif"
+                        "description": "Akun nonaktif",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Akun ini sudah dinonaktifkan."
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     },
                     "422": {
-                        "description": "Input tidak valid"
+                        "$ref": "#/components/responses/Validasi"
                     },
                     "423": {
-                        "description": "Akun terkunci sementara karena terlalu sering gagal login"
+                        "description": "Akun terkunci 15 menit setelah 5 kali salah password",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Akun terkunci sampai 14:20 karena terlalu sering gagal login."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Terlalu banyak percobaan (maks. 10 per menit)"
                     }
                 }
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Data akun yang sedang login",
+                "description": "Dipakai saat aplikasi dibuka untuk memastikan token masih berlaku dan memuat profil serta pengaturan notifikasi.",
+                "operationId": "akunSaya",
+                "responses": {
+                    "200": {
+                        "description": "Data akun",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data akun dimuat."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Akun"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Sama dengan GET /api/auth/me (alamat lama)",
+                "description": "Dipertahankan agar klien lama tidak rusak. Gunakan GET /api/auth/me untuk kode baru.",
+                "operationId": "akunSayaLama",
+                "responses": {
+                    "200": {
+                        "description": "Data akun",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data akun dimuat."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Akun"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "deprecated": true,
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Logout dari perangkat ini",
+                "description": "Hanya token yang dipakai request ini yang dihapus. Perangkat lain yang login dengan akun yang sama tetap masuk.",
+                "operationId": "logout",
+                "responses": {
+                    "200": {
+                        "description": "Token dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Berhasil Log Out."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
             }
         },
         "/api/produk/{id_produk}/foto": {
@@ -173,6 +415,9 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
                     },
@@ -225,8 +470,720 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/produk/impor": {
+            "post": {
+                "tags": [
+                    "Impor Produk"
+                ],
+                "summary": "Impor banyak produk dari Excel/CSV (pemilik)",
+                "description": "Unggah berkas dengan baris judul di baris pertama. Kolom wajib: nama (atau nama_produk/produk), kategori, harga_beli, harga_jual, stok, satuan. Kolom opsional: barcode, stok_minimum, tgl_kedaluwarsa.\nKategori dan satuan dicocokkan dengan nama yang sudah ada (tidak peka huruf besar/kecil). Baris yang gagal dilewati, baris lain tetap disimpan; alasan gagal per baris ada di baris_gagal.\nUnduh contoh berkas lewat GET /api/produk/impor/template.",
+                "operationId": "imporProduk",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "xlsx, xls, csv, atau txt. Maks. 5 MB"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Impor selesai (bisa sebagian gagal)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Impor selesai: 2 baris berhasil, 1 gagal."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "berhasil": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "gagal": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "baris_gagal": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "baris": {
+                                                                "type": "integer",
+                                                                "description": "Nomor baris di berkas",
+                                                                "example": 4
+                                                            },
+                                                            "nama": {
+                                                                "type": "string",
+                                                                "example": "Kopi Sachet"
+                                                            },
+                                                            "alasan": {
+                                                                "type": "string",
+                                                                "example": "Kategori “Minuman Dingin” tidak ditemukan"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "produk_baru": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "nama_produk": {
+                                                                "type": "string",
+                                                                "example": "Beras Pandan Wangi 5 kg"
+                                                            },
+                                                            "harga_jual": {
+                                                                "type": "number",
+                                                                "example": 78000
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "422": {
+                        "description": "Berkas tidak ada, terlalu besar, formatnya salah, atau kolom wajib tidak lengkap",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "File wajib diisi."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "file": [
+                                                    "File wajib diisi."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/produk/impor/template": {
+            "get": {
+                "tags": [
+                    "Impor Produk"
+                ],
+                "summary": "Unduh template berkas impor produk (pemilik)",
+                "description": "Berisi baris judul kolom dan contoh isian. Nama berkas: template_impor_produk.<format>.",
+                "operationId": "templateImporProduk",
+                "parameters": [
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "xlsx",
+                                "csv"
+                            ],
+                            "default": "xlsx"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berkas template (diunduh)",
+                        "content": {
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/kasir": {
+            "get": {
+                "tags": [
+                    "Kelola Kasir"
+                ],
+                "summary": "Daftar kasir beserta aktivitas hari ini (pemilik)",
+                "description": "Diurutkan berdasarkan nama. omzet_hari_ini dan transaksi_hari_ini tidak menghitung transaksi yang dibatalkan.",
+                "operationId": "daftarKasir",
+                "parameters": [
+                    {
+                        "name": "cari",
+                        "in": "query",
+                        "description": "Cari berdasarkan nama atau email",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "kasir"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar kasir",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar kasir berhasil diambil."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/KasirDiDaftar"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Kelola Kasir"
+                ],
+                "summary": "Buat akun kasir baru (pemilik)",
+                "description": "Kasir langsung aktif dan bisa login dengan email dan password ini.",
+                "operationId": "tambahKasir",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "maxLength": 100,
+                                        "example": "Siti Aminah"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 150,
+                                        "example": "siti@toko.test"
+                                    },
+                                    "no_hp": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 20,
+                                        "example": "081298765432"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8,
+                                        "example": "kasir12345"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "kasir12345"
+                                    }
+                                },
+                                "required": [
+                                    "nama",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Kasir dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Akun kasir sukses dibuat."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Kasir"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/kasir/{id}": {
+            "patch": {
+                "tags": [
+                    "Kelola Kasir"
+                ],
+                "summary": "Ubah nama dan nomor HP kasir (pemilik)",
+                "operationId": "ubahKasir",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id_pengguna milik kasir",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 2
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "maxLength": 100,
+                                        "example": "Kasir Utama"
+                                    },
+                                    "no_hp": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 20,
+                                        "example": "082562159321"
+                                    }
+                                },
+                                "required": [
+                                    "nama"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Kasir diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data kasir berhasil diperbarui."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Kasir"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "description": "Kasir tidak ditemukan (atau id itu milik pemilik)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data tidak ditemukan."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Kelola Kasir"
+                ],
+                "summary": "Hapus akun kasir (pemilik)",
+                "description": "Hanya kasir yang belum pernah mencatat transaksi yang bisa dihapus. Kasir yang sudah punya transaksi cukup dinonaktifkan agar riwayat tetap utuh.",
+                "operationId": "hapusKasir",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id_pengguna milik kasir",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 2
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Kasir dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Akun kasir berhasil dihapus."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "description": "Kasir tidak ditemukan (atau id itu milik pemilik)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data tidak ditemukan."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Kasir sudah punya transaksi",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Kasir ini sudah punya transaksi, jadi tidak bisa dihapus. Nonaktifkan saja."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/kasir/{id}/status": {
+            "patch": {
+                "tags": [
+                    "Kelola Kasir"
+                ],
+                "summary": "Aktifkan atau nonaktifkan kasir (pemilik)",
+                "description": "Saat dinonaktifkan, semua token kasir itu dihapus sehingga ia langsung keluar dari aplikasi dan tidak bisa login lagi.",
+                "operationId": "ubahStatusKasir",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id_pengguna milik kasir",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 2
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "aktif",
+                                            "nonaktif"
+                                        ],
+                                        "example": "nonaktif"
+                                    }
+                                },
+                                "required": [
+                                    "status"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status diubah (pesan: \"Kasir diaktifkan.\" atau \"Kasir dinonaktifkan.\")",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Kasir dinonaktifkan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/Kasir"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "description": "Kasir tidak ditemukan (atau id itu milik pemilik)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data tidak ditemukan."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/kasir/{id}/reset-password": {
+            "post": {
+                "tags": [
+                    "Kelola Kasir"
+                ],
+                "summary": "Atur ulang password kasir (pemilik)",
+                "description": "Dipakai saat kasir lupa password atau akunnya terkunci. Kunci login dibuka dan semua sesi kasir itu dihapus.",
+                "operationId": "resetPasswordKasir",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id_pengguna milik kasir",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 2
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "password_baru": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8,
+                                        "example": "kasirBaru1"
+                                    },
+                                    "password_baru_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "kasirBaru1"
+                                    }
+                                },
+                                "required": [
+                                    "password_baru",
+                                    "password_baru_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password direset",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Password kasir berhasil direset."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "description": "Kasir tidak ditemukan (atau id itu milik pemilik)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data tidak ditemukan."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
                     }
                 },
                 "security": [
@@ -317,6 +1274,9 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "422": {
                         "$ref": "#/components/responses/Validasi"
                     }
@@ -378,6 +1338,9 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
                     },
@@ -427,6 +1390,9 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
                     },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
@@ -732,6 +1698,357 @@
                 ]
             }
         },
+        "/api/laporan/ringkasan": {
+            "get": {
+                "tags": [
+                    "Laporan"
+                ],
+                "summary": "Ringkasan penjualan per periode (pemilik)",
+                "description": "Omzet, laba kotor, jumlah transaksi, rincian per metode bayar, 5 produk terlaris, dan 4 transaksi terbaru di periode itu. Tanpa parameter berarti 30 hari terakhir.",
+                "operationId": "ringkasanLaporan",
+                "parameters": [
+                    {
+                        "name": "dari",
+                        "in": "query",
+                        "description": "Tanggal awal (default 29 hari sebelum hari ini)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-01"
+                    },
+                    {
+                        "name": "sampai",
+                        "in": "query",
+                        "description": "Tanggal akhir, tidak boleh sebelum dari (default hari ini)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-30"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ringkasan periode",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Ringkasan laporan berhasil diambil."
+                                        },
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "dari": {
+                                                            "type": "string",
+                                                            "format": "date",
+                                                            "example": "2026-11-01"
+                                                        },
+                                                        "sampai": {
+                                                            "type": "string",
+                                                            "format": "date",
+                                                            "example": "2026-11-30"
+                                                        },
+                                                        "transaksi": {
+                                                            "type": "array",
+                                                            "description": "4 transaksi terbaru di periode ini",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "no_transaksi": {
+                                                                        "type": "string",
+                                                                        "example": "TRX-261130-006"
+                                                                    },
+                                                                    "waktu": {
+                                                                        "type": "string",
+                                                                        "description": "Format Y-m-d H:i",
+                                                                        "example": "2026-11-30 19:26"
+                                                                    },
+                                                                    "kasir": {
+                                                                        "type": "string",
+                                                                        "example": "Kasir Utama"
+                                                                    },
+                                                                    "total": {
+                                                                        "type": "number",
+                                                                        "example": 227000
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/RingkasanPenjualan"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/dashboard": {
+            "get": {
+                "tags": [
+                    "Laporan"
+                ],
+                "summary": "Data layar Beranda pemilik (pemilik)",
+                "description": "Angka hari ini (omzet, laba, jumlah transaksi, item terjual), pembanding omzet kemarin di jam yang sama, grafik omzet 30 hari, 3 produk terlaris 7 hari terakhir, dan daftar stok menipis.",
+                "operationId": "dashboard",
+                "responses": {
+                    "200": {
+                        "description": "Data beranda",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Dashboard berhasil diambil."
+                                        },
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/RingkasanPenjualan"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "nama_toko": {
+                                                            "type": "string",
+                                                            "nullable": true,
+                                                            "example": "Toko Kelontong Wahyudi"
+                                                        },
+                                                        "item_terjual": {
+                                                            "type": "number",
+                                                            "description": "Total qty terjual hari ini",
+                                                            "example": 23
+                                                        },
+                                                        "omzet_kemarin": {
+                                                            "type": "number",
+                                                            "description": "Omzet kemarin dari 00:00 sampai jam yang sama dengan sekarang, untuk label \"vs kemarin\"",
+                                                            "example": 310000
+                                                        },
+                                                        "grafik": {
+                                                            "type": "array",
+                                                            "description": "30 hari terakhir, urut dari yang terlama. Hari tanpa transaksi tetap ada dengan nilai 0.",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "tanggal": {
+                                                                        "type": "string",
+                                                                        "format": "date",
+                                                                        "example": "2026-12-05"
+                                                                    },
+                                                                    "omzet": {
+                                                                        "type": "number",
+                                                                        "example": 372000
+                                                                    },
+                                                                    "jumlah_transaksi": {
+                                                                        "type": "integer",
+                                                                        "example": 6
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "terlaris_7_hari": {
+                                                            "type": "array",
+                                                            "description": "Maksimal 3 produk",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "nama_produk": {
+                                                                        "type": "string",
+                                                                        "example": "Permen Mint"
+                                                                    },
+                                                                    "satuan": {
+                                                                        "type": "string",
+                                                                        "example": "bks"
+                                                                    },
+                                                                    "qty": {
+                                                                        "type": "number",
+                                                                        "example": 24
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "stok_menipis": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/Produk"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/produk/stok-menipis": {
+            "get": {
+                "tags": [
+                    "Produk"
+                ],
+                "summary": "Produk yang stoknya menipis atau habis",
+                "description": "Produk dengan stok ≤ stok_minimum, urut dari stok paling sedikit. Bisa dipakai pemilik dan kasir (badge di beranda kasir).",
+                "operationId": "stokMenipis",
+                "responses": {
+                    "200": {
+                        "description": "Daftar produk",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar stok menipis berhasil diambil."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Produk"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/laporan/ekspor": {
+            "get": {
+                "tags": [
+                    "Laporan"
+                ],
+                "summary": "Unduh laporan transaksi sebagai Excel atau CSV (pemilik)",
+                "description": "Berkas berisi satu baris per transaksi selesai: No Transaksi, Waktu, Kasir, Metode Bayar, Total, Laba. Format xlsx menambah sheet \"Ringkasan\". Nama berkas: laporan_<dari>_<sampai>.<format>.",
+                "operationId": "eksporLaporan",
+                "parameters": [
+                    {
+                        "name": "dari",
+                        "in": "query",
+                        "description": "Tanggal awal (default 29 hari sebelum hari ini)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-01"
+                    },
+                    {
+                        "name": "sampai",
+                        "in": "query",
+                        "description": "Tanggal akhir, tidak boleh sebelum dari (default hari ini)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-30"
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "xlsx",
+                                "csv"
+                            ],
+                            "default": "xlsx"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berkas laporan (diunduh)",
+                        "content": {
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/notifikasi": {
             "get": {
                 "tags": [
@@ -1004,6 +2321,9 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "422": {
                         "$ref": "#/components/responses/Validasi"
                     }
@@ -1112,6 +2432,9 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
                     },
@@ -1162,8 +2485,284 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/profil": {
+            "patch": {
+                "tags": [
+                    "Profil"
+                ],
+                "summary": "Ubah nama dan nomor HP akun sendiri",
+                "description": "Email dan peran tidak bisa diubah lewat endpoint ini.",
+                "operationId": "ubahProfil",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "maxLength": 100,
+                                        "example": "Pemilik Toko"
+                                    },
+                                    "no_hp": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 20,
+                                        "example": "081234567890"
+                                    }
+                                },
+                                "required": [
+                                    "nama"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profil berhasil diperbarui."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id_pengguna": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nama": {
+                                                    "type": "string",
+                                                    "example": "Pemilik Toko"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "pemilik@toko.test"
+                                                },
+                                                "no_hp": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "example": "081234567890"
+                                                },
+                                                "peran": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "pemilik",
+                                                        "kasir"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "aktif"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/password": {
+            "put": {
+                "tags": [
+                    "Profil"
+                ],
+                "summary": "Ganti password akun sendiri",
+                "description": "Setelah berhasil, semua perangkat lain otomatis logout. Token yang dipakai request ini tetap berlaku.",
+                "operationId": "gantiPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "password_lama": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password"
+                                    },
+                                    "password_baru": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8,
+                                        "example": "rahasiaBaru1"
+                                    },
+                                    "password_baru_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "rahasiaBaru1"
+                                    }
+                                },
+                                "required": [
+                                    "password_lama",
+                                    "password_baru",
+                                    "password_baru_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password diganti",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Password sudah di-set ulang"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "description": "Password lama salah atau password baru tidak valid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Password lama salah."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "password_lama": [
+                                                    "Password lama salah."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/notifikasi": {
+            "patch": {
+                "tags": [
+                    "Profil"
+                ],
+                "summary": "Nyalakan/matikan jenis notifikasi",
+                "description": "Kirim hanya kunci yang ingin diubah; kunci lain tetap memakai nilai lamanya. Kunci yang dikenal: stok_menipis, kedaluwarsa, transaksi_besar, tutup_kas.",
+                "operationId": "ubahPreferensiNotifikasi",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "preferensi_notifikasi": {
+                                        "type": "object",
+                                        "properties": {
+                                            "stok_menipis": {
+                                                "type": "boolean"
+                                            },
+                                            "kedaluwarsa": {
+                                                "type": "boolean"
+                                            },
+                                            "transaksi_besar": {
+                                                "type": "boolean"
+                                            },
+                                            "tutup_kas": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "example": {
+                                            "tutup_kas": false
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "preferensi_notifikasi"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pengaturan disimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pengaturan notifikasi disimpan."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "preferensi_notifikasi": {
+                                                    "$ref": "#/components/schemas/PreferensiNotifikasi"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
                     }
                 },
                 "security": [
@@ -1248,6 +2847,9 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "422": {
                         "$ref": "#/components/responses/Validasi"
                     }
@@ -1309,6 +2911,9 @@
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
                     },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
                     },
@@ -1358,6 +2963,9 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
                     },
                     "404": {
                         "$ref": "#/components/responses/TidakDitemukan"
@@ -1599,6 +3207,10 @@
                                                 "total_penjualan": {
                                                     "type": "number",
                                                     "example": 540000
+                                                },
+                                                "jumlah_item": {
+                                                    "type": "number",
+                                                    "example": 63
                                                 }
                                             }
                                         }
@@ -2464,6 +4076,245 @@
                         "format": "date-time"
                     }
                 }
+            },
+            "Akun": {
+                "type": "object",
+                "description": "Data akun yang sedang login",
+                "properties": {
+                    "id_pengguna": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nama": {
+                        "type": "string",
+                        "example": "Pemilik Toko"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "pemilik@toko.test"
+                    },
+                    "no_hp": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "081332297095"
+                    },
+                    "peran": {
+                        "type": "string",
+                        "enum": [
+                            "pemilik",
+                            "kasir"
+                        ],
+                        "example": "pemilik"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "aktif",
+                            "nonaktif"
+                        ],
+                        "example": "aktif"
+                    },
+                    "preferensi_notifikasi": {
+                        "$ref": "#/components/schemas/PreferensiNotifikasi"
+                    }
+                }
+            },
+            "PreferensiNotifikasi": {
+                "type": "object",
+                "description": "Jenis notifikasi yang dinyalakan untuk akun ini",
+                "properties": {
+                    "stok_menipis": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "kedaluwarsa": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "transaksi_besar": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "tutup_kas": {
+                        "type": "boolean",
+                        "example": false
+                    }
+                }
+            },
+            "TokenLogin": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "example": "1|AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcd"
+                    },
+                    "token_type": {
+                        "type": "string",
+                        "example": "Bearer"
+                    },
+                    "pengguna": {
+                        "type": "object",
+                        "properties": {
+                            "id_pengguna": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "Pemilik Toko"
+                            },
+                            "email": {
+                                "type": "string",
+                                "example": "pemilik@toko.test"
+                            },
+                            "peran": {
+                                "type": "string",
+                                "enum": [
+                                    "pemilik",
+                                    "kasir"
+                                ],
+                                "example": "pemilik"
+                            }
+                        }
+                    }
+                }
+            },
+            "Kasir": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_pengguna": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "nama": {
+                        "type": "string",
+                        "example": "Kasir Utama"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "kasir@toko.test"
+                    },
+                    "no_hp": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "082562159321"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "aktif",
+                            "nonaktif"
+                        ],
+                        "example": "aktif"
+                    },
+                    "terkunci_sampai": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Terisi jika akun dikunci karena 5x salah password",
+                        "nullable": true,
+                        "example": null
+                    }
+                }
+            },
+            "KasirDiDaftar": {
+                "description": "Satu baris di layar Kelola Kasir, dengan ringkasan aktivitasnya",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/Kasir"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "gagal_login": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "total_transaksi": {
+                                "type": "integer",
+                                "example": 140
+                            },
+                            "transaksi_hari_ini": {
+                                "type": "integer",
+                                "example": 6
+                            },
+                            "omzet_hari_ini": {
+                                "type": "number",
+                                "example": 372000
+                            }
+                        }
+                    }
+                ]
+            },
+            "RingkasanPenjualan": {
+                "type": "object",
+                "description": "Angka penjualan untuk satu periode. Transaksi yang dibatalkan tidak dihitung.",
+                "properties": {
+                    "omzet": {
+                        "type": "number",
+                        "example": 16812500
+                    },
+                    "jumlah_transaksi": {
+                        "type": "integer",
+                        "example": 270
+                    },
+                    "laba": {
+                        "type": "number",
+                        "description": "Laba kotor: (harga jual − harga beli) × qty",
+                        "example": 3242200
+                    },
+                    "per_metode": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "metode_bayar": {
+                                    "type": "string",
+                                    "enum": [
+                                        "tunai",
+                                        "transfer",
+                                        "qris"
+                                    ],
+                                    "example": "tunai"
+                                },
+                                "jumlah": {
+                                    "type": "integer",
+                                    "example": 135
+                                },
+                                "total": {
+                                    "type": "string",
+                                    "description": "Dikirim sebagai teks desimal; ubah ke angka di aplikasi",
+                                    "example": "8236000.00"
+                                }
+                            }
+                        }
+                    },
+                    "produk_terlaris": {
+                        "type": "array",
+                        "description": "5 produk dengan qty terjual terbanyak",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "nama_produk": {
+                                    "type": "string",
+                                    "example": "Permen Mint"
+                                },
+                                "qty": {
+                                    "type": "string",
+                                    "description": "Dikirim sebagai teks desimal",
+                                    "example": "75.00"
+                                },
+                                "total": {
+                                    "type": "number",
+                                    "example": 375000
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "responses": {
@@ -2476,7 +4327,23 @@
                             "properties": {
                                 "message": {
                                     "type": "string",
-                                    "example": "Unauthenticated."
+                                    "example": "Sesi berakhir. Silakan login kembali."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "BukanPemilik": {
+                "description": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Anda tidak punya akses ke fitur ini."
                                 }
                             }
                         }
@@ -2555,7 +4422,11 @@
     "tags": [
         {
             "name": "Auth",
-            "description": "Login untuk mendapatkan token"
+            "description": "Registrasi pemilik, login, logout, dan data akun yang sedang login"
+        },
+        {
+            "name": "Profil",
+            "description": "Ubah profil, password, dan pengaturan notifikasi akun sendiri"
         },
         {
             "name": "Toko",
@@ -2576,6 +4447,18 @@
         {
             "name": "Notifikasi",
             "description": "Pop-up stok habis/menipis dan transaksi besar"
+        },
+        {
+            "name": "Kelola Kasir",
+            "description": "Khusus pemilik: tambah, ubah, nonaktifkan, reset password, dan hapus akun kasir"
+        },
+        {
+            "name": "Laporan",
+            "description": "Khusus pemilik: beranda (dashboard), ringkasan penjualan, dan ekspor laporan"
+        },
+        {
+            "name": "Impor Produk",
+            "description": "Khusus pemilik: impor banyak produk sekaligus dari file Excel/CSV"
         }
     ]
 }

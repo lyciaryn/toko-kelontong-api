@@ -13,16 +13,14 @@ use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\SatuanController;
 use App\Http\Controllers\Api\TokoController;
 use App\Http\Controllers\Api\TransaksiController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
+    // Alamat lama, disamakan dengan /auth/me supaya bentuk responsnya seragam.
+    Route::get('/user', [AuthController::class, 'me']);
 
     // Akun sendiri (pemilik & kasir)
     Route::get('/auth/me', [AuthController::class, 'me']);
