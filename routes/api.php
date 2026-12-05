@@ -39,6 +39,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/kategori', [KategoriController::class, 'index']);
     Route::get('/produk', [ProdukController::class, 'index']);
     Route::get('/produk/{produk}', [ProdukController::class, 'show'])->whereNumber('produk');
+    // Beranda kasir juga menampilkan jumlah stok menipis.
+    Route::get('/produk/stok-menipis', [LaporanController::class, 'stokMenipis']);
     Route::get('/satuan', [SatuanController::class, 'index']);
 
     // Langkah 2: keranjang
@@ -84,7 +86,6 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     // Impor/ekspor, dashboard, laporan
     Route::post('/produk/impor', [ImporProdukController::class, 'impor']);
     Route::get('/produk/impor/template', [ImporProdukController::class, 'template']);
-    Route::get('/produk/stok-menipis', [LaporanController::class, 'stokMenipis']);
     Route::get('/dashboard', [LaporanController::class, 'dashboard']);
     Route::get('/laporan/ringkasan', [LaporanController::class, 'ringkasan']);
     Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor']);
