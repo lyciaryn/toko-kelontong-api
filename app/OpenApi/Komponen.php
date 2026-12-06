@@ -341,6 +341,40 @@ use OpenApi\Attributes as OA;
         )),
     ],
 )]
+#[OA\Schema(
+    schema: 'AkunQris',
+    properties: [
+        new OA\Property(property: 'id_qris', type: 'integer', example: 1),
+        new OA\Property(property: 'nama_qris', type: 'string', example: 'QRIS BRI Toko Berkah'),
+        new OA\Property(property: 'nama_merchant', type: 'string', example: 'TOKO BERKAH SARI', description: 'Dibaca dari isi kode QR'),
+        new OA\Property(property: 'kota_merchant', type: 'string', example: 'BANDUNG'),
+        new OA\Property(property: 'nmid', type: 'string', example: 'ID1024300158823'),
+        new OA\Property(property: 'payload_qr', type: 'string', description: 'Isi kode QR (EMVCo)'),
+        new OA\Property(property: 'gambar_url', type: 'string', example: 'http://localhost:8000/storage/qris/abc.png'),
+        new OA\Property(property: 'terverifikasi', type: 'boolean', example: true),
+        new OA\Property(property: 'dipakai_di_kasir', type: 'boolean', example: true),
+        new OA\Property(property: 'dibuat_pada', type: 'string', format: 'date-time', nullable: true),
+    ],
+)]
+#[OA\Schema(
+    schema: 'PengaturanPembayaran',
+    properties: [
+        new OA\Property(property: 'tunai_aktif', type: 'boolean', example: true),
+        new OA\Property(property: 'transfer_aktif', type: 'boolean', example: false),
+        new OA\Property(property: 'qris_aktif', type: 'boolean', example: true),
+        new OA\Property(property: 'qris_siap', type: 'boolean', example: true, description: 'true kalau ada QRIS yang dipakai di kasir'),
+        new OA\Property(property: 'akun_qris', type: 'array', description: 'QRIS yang dipakai di kasir selalu paling atas', items: new OA\Items(ref: '#/components/schemas/AkunQris')),
+    ],
+)]
+#[OA\Schema(
+    schema: 'MetodePembayaranInput',
+    required: ['tunai_aktif', 'transfer_aktif', 'qris_aktif'],
+    properties: [
+        new OA\Property(property: 'tunai_aktif', type: 'boolean', example: true),
+        new OA\Property(property: 'transfer_aktif', type: 'boolean', example: false),
+        new OA\Property(property: 'qris_aktif', type: 'boolean', example: true),
+    ],
+)]
 #[OA\Response(
     response: 'TidakLogin',
     description: 'Belum login atau token tidak valid',
@@ -371,5 +405,10 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'message', type: 'string', example: 'Toko sedang tutup. Transaksi baru bisa dicatat lagi pukul 06.00.'),
         new OA\Property(property: 'data', ref: '#/components/schemas/StatusToko'),
     ]),
+)]
+#[OA\Response(
+    response: 'TokoBelumDiatur',
+    description: 'Profil toko belum diisi, simpan profil dulu',
+    content: new OA\JsonContent(properties: [new OA\Property(property: 'message', type: 'string', example: 'Profil toko belum diatur. Simpan profil toko dulu.')]),
 )]
 class Komponen {}

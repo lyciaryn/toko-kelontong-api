@@ -2174,6 +2174,361 @@
                 ]
             }
         },
+        "/api/toko/pembayaran": {
+            "get": {
+                "tags": [
+                    "Metode Pembayaran"
+                ],
+                "summary": "Lihat pengaturan metode bayar dan daftar QRIS (pemilik)",
+                "operationId": "lihatMetodePembayaran",
+                "responses": {
+                    "200": {
+                        "description": "Pengaturan metode bayar",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PengaturanPembayaran"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TokoBelumDiatur"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Metode Pembayaran"
+                ],
+                "summary": "Nyalakan atau matikan metode bayar (pemilik)",
+                "description": "Kirim ketiga saklar sekaligus. Minimal satu metode harus tetap bisa dipakai kasir; QRIS baru dihitung kalau sudah ada QRIS yang dipakai di kasir. Kalau ada yang berubah, kasir aktif mendapat notifikasi.",
+                "operationId": "ubahMetodePembayaran",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MetodePembayaranInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Disimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Metode pembayaran disimpan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PengaturanPembayaran"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TokoBelumDiatur"
+                    },
+                    "422": {
+                        "description": "Semua metode mati",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Minimal satu metode pembayaran harus tetap aktif."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "metode": [
+                                                    "Minimal satu metode pembayaran harus tetap aktif."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/toko/qris": {
+            "post": {
+                "tags": [
+                    "Metode Pembayaran"
+                ],
+                "summary": "Pasang QRIS baru (pemilik)",
+                "description": "multipart/form-data. Aplikasi membaca kode QR dari foto/poster di HP, lalu mengirim gambar QR yang sudah dipotong beserta isi kodenya (payload_qr). Server memeriksa ulang isi kode (CRC, harus QRIS statis) dan mengambil nama merchant, kota, serta NMID dari situ. QRIS pertama, atau yang dikirim dengan dipakai_di_kasir=true, langsung dipakai di kasir. QRIS yang pernah dicopot bisa dipasang lagi.",
+                "operationId": "pasangQris",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "gambar": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "JPG atau PNG, maksimal 2 MB"
+                                    },
+                                    "payload_qr": {
+                                        "type": "string",
+                                        "description": "Isi kode QR (EMVCo), diawali 000201",
+                                        "example": "00020101021151440014ID.CO.QRIS.WWW0215ID10243001588230303UMI5204541153033605802ID5916TOKO BERKAH SARI6007BANDUNG63047CDD"
+                                    },
+                                    "nama_qris": {
+                                        "type": "string",
+                                        "example": "QRIS BRI Toko Berkah"
+                                    },
+                                    "dipakai_di_kasir": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "required": [
+                                    "gambar",
+                                    "payload_qr",
+                                    "nama_qris"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "QRIS terpasang",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "QRIS BRI Toko Berkah terpasang dan dipakai di kasir."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PengaturanPembayaran"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TokoBelumDiatur"
+                    },
+                    "422": {
+                        "description": "Gambar/kode tidak valid, nama atau NMID sudah dipakai",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Ini QRIS dinamis yang hanya berlaku untuk sekali bayar. Pasang QRIS statis dari bank atau e-wallet."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "payload_qr": [
+                                                    "Ini QRIS dinamis yang hanya berlaku untuk sekali bayar. Pasang QRIS statis dari bank atau e-wallet."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/toko/qris/{id_qris}/pakai": {
+            "patch": {
+                "tags": [
+                    "Metode Pembayaran"
+                ],
+                "summary": "Jadikan QRIS ini yang tampil di kasir (pemilik)",
+                "description": "Hanya satu QRIS yang dipakai di kasir; yang sebelumnya otomatis dilepas.",
+                "operationId": "pakaiQris",
+                "parameters": [
+                    {
+                        "name": "id_qris",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "QRIS dipakai di kasir",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "QRIS BRI Toko Berkah sekarang dipakai di kasir."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PengaturanPembayaran"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/toko/qris/{id_qris}": {
+            "delete": {
+                "tags": [
+                    "Metode Pembayaran"
+                ],
+                "summary": "Copot QRIS (pemilik)",
+                "description": "Soft delete: riwayat transaksi lama yang memakai QRIS ini tetap utuh. Ditolak kalau QRIS ini satu-satunya metode bayar yang masih aktif. Kalau yang dicopot sedang dipakai di kasir, pemilik perlu memilih QRIS lain.",
+                "operationId": "copotQris",
+                "parameters": [
+                    {
+                        "name": "id_qris",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "QRIS dicopot",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "QRIS GoPay dicopot."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PengaturanPembayaran"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "422": {
+                        "description": "QRIS satu-satunya metode yang aktif",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "QRIS ini satu-satunya metode bayar yang aktif. Nyalakan Tunai atau Transfer dulu sebelum mencopotnya."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "metode": [
+                                                    "QRIS ini satu-satunya metode bayar yang aktif. Nyalakan Tunai atau Transfer dulu sebelum mencopotnya."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/notifikasi": {
             "get": {
                 "tags": [
@@ -4898,6 +5253,107 @@
                 "required": [
                     "jadwal"
                 ]
+            },
+            "AkunQris": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_qris": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nama_qris": {
+                        "type": "string",
+                        "example": "QRIS BRI Toko Berkah"
+                    },
+                    "nama_merchant": {
+                        "type": "string",
+                        "description": "Dibaca dari isi kode QR",
+                        "example": "TOKO BERKAH SARI"
+                    },
+                    "kota_merchant": {
+                        "type": "string",
+                        "example": "BANDUNG"
+                    },
+                    "nmid": {
+                        "type": "string",
+                        "example": "ID1024300158823"
+                    },
+                    "payload_qr": {
+                        "type": "string",
+                        "description": "Isi kode QR (EMVCo)"
+                    },
+                    "gambar_url": {
+                        "type": "string",
+                        "example": "http://localhost:8000/storage/qris/abc.png"
+                    },
+                    "terverifikasi": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "dipakai_di_kasir": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "dibuat_pada": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                }
+            },
+            "PengaturanPembayaran": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "tunai_aktif": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "transfer_aktif": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "qris_aktif": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "qris_siap": {
+                        "type": "boolean",
+                        "description": "true kalau ada QRIS yang dipakai di kasir",
+                        "example": true
+                    },
+                    "akun_qris": {
+                        "type": "array",
+                        "description": "QRIS yang dipakai di kasir selalu paling atas",
+                        "items": {
+                            "$ref": "#/components/schemas/AkunQris"
+                        }
+                    }
+                }
+            },
+            "MetodePembayaranInput": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "tunai_aktif": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "transfer_aktif": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "qris_aktif": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "required": [
+                    "tunai_aktif",
+                    "transfer_aktif",
+                    "qris_aktif"
+                ]
             }
         },
         "responses": {
@@ -4991,6 +5447,22 @@
                         }
                     }
                 }
+            },
+            "TokoBelumDiatur": {
+                "description": "Profil toko belum diisi, simpan profil dulu",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "example": "Profil toko belum diatur. Simpan profil toko dulu."
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "securitySchemes": {
@@ -5042,6 +5514,10 @@
         {
             "name": "Pengaturan Toko",
             "description": "Profil toko (nama, alamat, WhatsApp, logo). Semua akun boleh melihat, hanya pemilik yang boleh mengubah"
+        },
+        {
+            "name": "Metode Pembayaran",
+            "description": "Khusus pemilik: nyalakan/matikan tunai, transfer, QRIS, dan kelola gambar QRIS. Kasir membaca hasilnya lewat GET /api/pembayaran/metode"
         },
         {
             "name": "Impor Produk",

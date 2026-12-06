@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\AkunQris;
 use App\Models\PengaturanToko;
+use App\Support\Qris;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -50,15 +51,6 @@ class AkunQrisFactory extends Factory
             .$tlv('60', substr(strtoupper($kota), 0, 15))
             .'6304';
 
-        $crc = 0xFFFF;
-        foreach (str_split($payload) as $karakter) {
-            $crc ^= ord($karakter) << 8;
-            for ($i = 0; $i < 8; $i++) {
-                $crc = ($crc & 0x8000) ? (($crc << 1) ^ 0x1021) : ($crc << 1);
-                $crc &= 0xFFFF;
-            }
-        }
-
-        return $payload.strtoupper(str_pad(dechex($crc), 4, '0', STR_PAD_LEFT));
+        return $payload.Qris::crc16($payload);
     }
 }
