@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,6 +30,16 @@ class PengaturanToko extends Model
             'transfer_aktif' => 'boolean',
             'qris_aktif' => 'boolean',
         ];
+    }
+
+    /** Di database tersimpan path relatif (toko/xxx.jpg); keluar sebagai URL lengkap. */
+    protected function logoUrl(): Attribute
+    {
+        return Attribute::get(fn (?string $path) => match (true) {
+            blank($path) => null,
+            str_starts_with($path, 'http') => $path,
+            default => url('storage/'.$path),
+        });
     }
 
     public function jamOperasional(): HasMany

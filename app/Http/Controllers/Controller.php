@@ -33,6 +33,7 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Notifikasi', description: 'Pop-up stok habis/menipis dan transaksi besar')]
 #[OA\Tag(name: 'Kelola Kasir', description: 'Khusus pemilik: tambah, ubah, nonaktifkan, reset password, dan hapus akun kasir')]
 #[OA\Tag(name: 'Laporan', description: 'Khusus pemilik: beranda (dashboard), ringkasan penjualan, dan ekspor laporan')]
+#[OA\Tag(name: 'Pengaturan Toko', description: 'Profil toko (nama, alamat, WhatsApp, logo). Semua akun boleh melihat, hanya pemilik yang boleh mengubah')]
 #[OA\Tag(name: 'Impor Produk', description: 'Khusus pemilik: impor banyak produk sekaligus dari file Excel/CSV')]
 abstract class Controller
 {

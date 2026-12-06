@@ -280,6 +280,26 @@ use OpenApi\Attributes as OA;
         ])),
     ],
 )]
+#[OA\Schema(
+    schema: 'ProfilToko',
+    description: 'Identitas toko yang tampil di aplikasi dan struk.',
+    properties: [
+        new OA\Property(property: 'nama_toko', type: 'string', example: 'Toko Berkah Sari'),
+        new OA\Property(property: 'alamat', type: 'string', example: 'Jl. Kenanga No. 12, Bandung'),
+        new OA\Property(property: 'no_whatsapp', type: 'string', example: '0812-3456-7890'),
+        new OA\Property(property: 'logo_url', type: 'string', nullable: true, example: 'http://10.0.2.2:8000/storage/toko/logo.jpg'),
+        new OA\Property(property: 'diperbarui_pada', type: 'string', format: 'date-time', nullable: true, example: '2026-12-06T07:30:00+07:00'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'ProfilTokoInput',
+    required: ['nama_toko', 'alamat', 'no_whatsapp'],
+    properties: [
+        new OA\Property(property: 'nama_toko', type: 'string', minLength: 3, maxLength: 100, example: 'Toko Berkah Sari'),
+        new OA\Property(property: 'alamat', type: 'string', minLength: 8, maxLength: 255, example: 'Jl. Kenanga No. 12, Bandung'),
+        new OA\Property(property: 'no_whatsapp', type: 'string', maxLength: 20, example: '0812-3456-7890', description: 'Minimal 10 angka; boleh memakai spasi, tanda hubung, atau awalan +62'),
+    ],
+)]
 #[OA\Response(
     response: 'TidakLogin',
     description: 'Belum login atau token tidak valid',
