@@ -675,6 +675,131 @@
                 ]
             }
         },
+        "/api/toko/jam-operasional": {
+            "get": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Lihat jam operasional",
+                "description": "Selalu berisi 7 hari (1 = Senin sampai 7 = Minggu). Hari yang belum pernah diatur dianggap libur. Boleh untuk pemilik dan kasir.",
+                "operationId": "lihatJamOperasional",
+                "responses": {
+                    "200": {
+                        "description": "Jadwal dan status toko saat ini",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/JamOperasional"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Ubah jam operasional (pemilik)",
+                "description": "Kirim jadwal ketujuh hari sekaligus. Kalau ada yang berubah, semua kasir aktif mendapat notifikasi berisi ringkasan jadwal baru. Jam tutup yang lebih awal dari jam buka berarti buka sampai lewat tengah malam, asalkan tidak melewati jam buka hari berikutnya.",
+                "operationId": "ubahJamOperasional",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JamOperasionalInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Jadwal disimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Jam operasional disimpan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/JamOperasional"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "description": "Profil toko belum diisi, simpan profil dulu",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profil toko belum diatur. Simpan profil toko dulu."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Input tidak valid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Tutup 02.00 melewati jam buka Selasa (01.00)."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "jadwal.0.jam_tutup": [
+                                                    "Tutup 02.00 melewati jam buka Selasa (01.00)."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/kasir": {
             "get": {
                 "tags": [
@@ -4633,6 +4758,145 @@
                     "nama_toko",
                     "alamat",
                     "no_whatsapp"
+                ]
+            },
+            "JadwalHari": {
+                "type": "object",
+                "description": "Jadwal satu hari. Jam memakai format 24 jam JJ:MM.",
+                "properties": {
+                    "hari": {
+                        "type": "integer",
+                        "description": "1 = Senin sampai 7 = Minggu",
+                        "minimum": 1,
+                        "maximum": 7,
+                        "example": 1
+                    },
+                    "nama_hari": {
+                        "type": "string",
+                        "example": "Senin"
+                    },
+                    "buka": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "jam_buka": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "06:00"
+                    },
+                    "jam_tutup": {
+                        "type": "string",
+                        "description": "Lebih awal dari jam_buka berarti tutup keesokan harinya",
+                        "nullable": true,
+                        "example": "21:30"
+                    }
+                }
+            },
+            "JamOperasional": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "jadwal": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/JadwalHari"
+                        },
+                        "minItems": 7,
+                        "maxItems": 7
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/StatusToko"
+                    }
+                }
+            },
+            "JamOperasionalInput": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "jadwal": {
+                        "type": "array",
+                        "description": "Tepat 7 baris, satu untuk setiap hari",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "hari": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7,
+                                    "example": 1
+                                },
+                                "buka": {
+                                    "type": "boolean",
+                                    "example": true
+                                },
+                                "jam_buka": {
+                                    "type": "string",
+                                    "description": "Wajib kalau buka = true",
+                                    "nullable": true,
+                                    "example": "06:00"
+                                },
+                                "jam_tutup": {
+                                    "type": "string",
+                                    "description": "Wajib kalau buka = true, tidak boleh sama dengan jam_buka",
+                                    "nullable": true,
+                                    "example": "21:30"
+                                }
+                            },
+                            "required": [
+                                "hari",
+                                "buka"
+                            ]
+                        },
+                        "minItems": 7,
+                        "maxItems": 7,
+                        "example": [
+                            {
+                                "hari": 1,
+                                "buka": true,
+                                "jam_buka": "06:00",
+                                "jam_tutup": "21:30"
+                            },
+                            {
+                                "hari": 2,
+                                "buka": true,
+                                "jam_buka": "06:00",
+                                "jam_tutup": "21:30"
+                            },
+                            {
+                                "hari": 3,
+                                "buka": true,
+                                "jam_buka": "06:00",
+                                "jam_tutup": "21:30"
+                            },
+                            {
+                                "hari": 4,
+                                "buka": true,
+                                "jam_buka": "06:00",
+                                "jam_tutup": "21:30"
+                            },
+                            {
+                                "hari": 5,
+                                "buka": true,
+                                "jam_buka": "06:00",
+                                "jam_tutup": "21:30"
+                            },
+                            {
+                                "hari": 6,
+                                "buka": true,
+                                "jam_buka": "06:00",
+                                "jam_tutup": "22:00"
+                            },
+                            {
+                                "hari": 7,
+                                "buka": false,
+                                "jam_buka": "07:00",
+                                "jam_tutup": "20:00"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "jadwal"
                 ]
             }
         },

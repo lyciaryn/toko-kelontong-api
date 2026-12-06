@@ -300,6 +300,47 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'no_whatsapp', type: 'string', maxLength: 20, example: '0812-3456-7890', description: 'Minimal 10 angka; boleh memakai spasi, tanda hubung, atau awalan +62'),
     ],
 )]
+#[OA\Schema(
+    schema: 'JadwalHari',
+    description: 'Jadwal satu hari. Jam memakai format 24 jam JJ:MM.',
+    properties: [
+        new OA\Property(property: 'hari', type: 'integer', minimum: 1, maximum: 7, example: 1, description: '1 = Senin sampai 7 = Minggu'),
+        new OA\Property(property: 'nama_hari', type: 'string', example: 'Senin'),
+        new OA\Property(property: 'buka', type: 'boolean', example: true),
+        new OA\Property(property: 'jam_buka', type: 'string', nullable: true, example: '06:00'),
+        new OA\Property(property: 'jam_tutup', type: 'string', nullable: true, example: '21:30', description: 'Lebih awal dari jam_buka berarti tutup keesokan harinya'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'JamOperasional',
+    properties: [
+        new OA\Property(property: 'jadwal', type: 'array', minItems: 7, maxItems: 7, items: new OA\Items(ref: '#/components/schemas/JadwalHari')),
+        new OA\Property(property: 'status', ref: '#/components/schemas/StatusToko'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'JamOperasionalInput',
+    required: ['jadwal'],
+    properties: [
+        new OA\Property(property: 'jadwal', type: 'array', minItems: 7, maxItems: 7, description: 'Tepat 7 baris, satu untuk setiap hari', example: [
+            ['hari' => 1, 'buka' => true, 'jam_buka' => '06:00', 'jam_tutup' => '21:30'],
+            ['hari' => 2, 'buka' => true, 'jam_buka' => '06:00', 'jam_tutup' => '21:30'],
+            ['hari' => 3, 'buka' => true, 'jam_buka' => '06:00', 'jam_tutup' => '21:30'],
+            ['hari' => 4, 'buka' => true, 'jam_buka' => '06:00', 'jam_tutup' => '21:30'],
+            ['hari' => 5, 'buka' => true, 'jam_buka' => '06:00', 'jam_tutup' => '21:30'],
+            ['hari' => 6, 'buka' => true, 'jam_buka' => '06:00', 'jam_tutup' => '22:00'],
+            ['hari' => 7, 'buka' => false, 'jam_buka' => '07:00', 'jam_tutup' => '20:00'],
+        ], items: new OA\Items(
+            required: ['hari', 'buka'],
+            properties: [
+                new OA\Property(property: 'hari', type: 'integer', minimum: 1, maximum: 7, example: 1),
+                new OA\Property(property: 'buka', type: 'boolean', example: true),
+                new OA\Property(property: 'jam_buka', type: 'string', nullable: true, example: '06:00', description: 'Wajib kalau buka = true'),
+                new OA\Property(property: 'jam_tutup', type: 'string', nullable: true, example: '21:30', description: 'Wajib kalau buka = true, tidak boleh sama dengan jam_buka'),
+            ],
+        )),
+    ],
+)]
 #[OA\Response(
     response: 'TidakLogin',
     description: 'Belum login atau token tidak valid',
