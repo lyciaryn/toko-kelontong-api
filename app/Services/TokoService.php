@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 /** Status buka/tutup toko dan metode pembayaran yang aktif. */
 class TokoService
 {
-    private const HARI = [1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    public const HARI = [1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
     public const METODE = ['tunai' => 'Tunai', 'transfer' => 'Transfer', 'qris' => 'QRIS'];
 

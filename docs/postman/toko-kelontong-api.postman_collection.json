@@ -8012,6 +8012,322 @@
             "description": "Profil toko (nama, alamat, WhatsApp, logo). Semua akun boleh melihat, hanya pemilik yang boleh mengubah",
             "item": [
                 {
+                    "name": "Lihat jam operasional",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/jam-operasional",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "jam-operasional"
+                            ]
+                        },
+                        "description": "Selalu berisi 7 hari (1 = Senin sampai 7 = Minggu). Hari yang belum pernah diatur dianggap libur. Boleh untuk pemilik dan kasir."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Jadwal dan status toko saat ini",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/jam-operasional",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "jam-operasional"
+                                    ]
+                                }
+                            },
+                            "status": "Jadwal dan status toko saat ini",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"jadwal\": [\n            {\n                \"hari\": 1,\n                \"nama_hari\": \"Senin\",\n                \"buka\": true,\n                \"jam_buka\": \"06:00\",\n                \"jam_tutup\": \"21:30\"\n            }\n        ],\n        \"status\": {\n            \"buka\": false,\n            \"dipaksa\": false,\n            \"tutup_pada\": null,\n            \"buka_lagi_pada\": \"2026-11-30T06:00:00+07:00\",\n            \"keterangan\": \"Tutup · buka lagi pukul 06.00\",\n            \"pesan_tutup\": \"Toko sedang tutup. Transaksi baru bisa dicatat lagi pukul 06.00.\"\n        }\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/jam-operasional",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "jam-operasional"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Ubah jam operasional (pemilik)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/jam-operasional",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "jam-operasional"
+                            ]
+                        },
+                        "description": "Kirim jadwal ketujuh hari sekaligus. Kalau ada yang berubah, semua kasir aktif mendapat notifikasi berisi ringkasan jadwal baru. Jam tutup yang lebih awal dari jam buka berarti buka sampai lewat tengah malam, asalkan tidak melewati jam buka hari berikutnya.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"jadwal\": [\n        {\n            \"hari\": 1,\n            \"buka\": true,\n            \"jam_buka\": \"06:00\",\n            \"jam_tutup\": \"21:30\"\n        },\n        {\n            \"hari\": 2,\n            \"buka\": true,\n            \"jam_buka\": \"06:00\",\n            \"jam_tutup\": \"21:30\"\n        },\n        {\n            \"hari\": 3,\n            \"buka\": true,\n            \"jam_buka\": \"06:00\",\n            \"jam_tutup\": \"21:30\"\n        },\n        {\n            \"hari\": 4,\n            \"buka\": true,\n            \"jam_buka\": \"06:00\",\n            \"jam_tutup\": \"21:30\"\n        },\n        {\n            \"hari\": 5,\n            \"buka\": true,\n            \"jam_buka\": \"06:00\",\n            \"jam_tutup\": \"21:30\"\n        },\n        {\n            \"hari\": 6,\n            \"buka\": true,\n            \"jam_buka\": \"06:00\",\n            \"jam_tutup\": \"22:00\"\n        },\n        {\n            \"hari\": 7,\n            \"buka\": false,\n            \"jam_buka\": \"07:00\",\n            \"jam_tutup\": \"20:00\"\n        }\n    ]\n}\n",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Jadwal disimpan",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/jam-operasional",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "jam-operasional"
+                                    ]
+                                }
+                            },
+                            "status": "Jadwal disimpan",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Jam operasional disimpan.\",\n    \"data\": {\n        \"jadwal\": [\n            {\n                \"hari\": 1,\n                \"nama_hari\": \"Senin\",\n                \"buka\": true,\n                \"jam_buka\": \"06:00\",\n                \"jam_tutup\": \"21:30\"\n            }\n        ],\n        \"status\": {\n            \"buka\": false,\n            \"dipaksa\": false,\n            \"tutup_pada\": null,\n            \"buka_lagi_pada\": \"2026-11-30T06:00:00+07:00\",\n            \"keterangan\": \"Tutup · buka lagi pukul 06.00\",\n            \"pesan_tutup\": \"Toko sedang tutup. Transaksi baru bisa dicatat lagi pukul 06.00.\"\n        }\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/jam-operasional",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "jam-operasional"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/jam-operasional",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "jam-operasional"
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Profil toko belum diisi, simpan profil dulu",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/jam-operasional",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "jam-operasional"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko belum diisi, simpan profil dulu",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Profil toko belum diatur. Simpan profil toko dulu.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Input tidak valid",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/jam-operasional",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "jam-operasional"
+                                    ]
+                                }
+                            },
+                            "status": "Input tidak valid",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Tutup 02.00 melewati jam buka Selasa (01.00).\",\n    \"errors\": {\n        \"jadwal.0.jam_tutup\": [\n            \"Tutup 02.00 melewati jam buka Selasa (01.00).\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                },
+                {
                     "name": "Lihat profil toko",
                     "request": {
                         "method": "GET",

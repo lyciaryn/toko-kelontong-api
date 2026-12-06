@@ -18,7 +18,7 @@ class NotifikasiService
     ];
 
     /**
-     * @param  'semua'|'pemilik'  $untuk
+     * @param  'semua'|'pemilik'|'kasir'  $untuk
      * @param  array{id_produk?: int, id_transaksi?: int}  $relasi
      */
     public function kirim(string $tipe, string $judul, string $pesan, string $untuk, array $relasi = []): void
@@ -26,7 +26,7 @@ class NotifikasiService
         $kunci = self::PREFERENSI[$tipe] ?? null;
 
         Pengguna::where('status', 'aktif')
-            ->when($untuk === 'pemilik', fn ($q) => $q->where('peran', 'pemilik'))
+            ->when($untuk !== 'semua', fn ($q) => $q->where('peran', $untuk))
             ->get()
             ->filter(fn (Pengguna $p) => ! $kunci || ($p->preferensi_notifikasi[$kunci] ?? true))
             ->each(fn (Pengguna $p) => Notifikasi::create($relasi + [

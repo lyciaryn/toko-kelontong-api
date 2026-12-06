@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FotoProdukController;
 use App\Http\Controllers\Api\ImporProdukController;
+use App\Http\Controllers\Api\JamOperasionalController;
 use App\Http\Controllers\Api\KasirController;
 use App\Http\Controllers\Api\KategoriController;
 use App\Http\Controllers\Api\KeranjangController;
@@ -35,6 +36,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pembayaran/metode', [TokoController::class, 'metodeBayar']);
     // Nama & logo toko juga tampil di Beranda kasir dan struk, jadi kasir boleh membaca.
     Route::get('/toko', [ProfilTokoController::class, 'show']);
+    // Kasir perlu tahu jadwal buka, misalnya untuk keterangan "buka lagi besok 06.00".
+    Route::get('/toko/jam-operasional', [JamOperasionalController::class, 'index']);
 
     // Langkah 1: pilih produk
     Route::get('/kategori', [KategoriController::class, 'index']);
@@ -95,4 +98,5 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     Route::put('/toko', [ProfilTokoController::class, 'update']);
     Route::post('/toko/logo', [ProfilTokoController::class, 'unggahLogo']);
     Route::delete('/toko/logo', [ProfilTokoController::class, 'hapusLogo']);
+    Route::put('/toko/jam-operasional', [JamOperasionalController::class, 'update']);
 });
