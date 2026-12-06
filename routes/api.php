@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\NotifikasiController;
 use App\Http\Controllers\Api\ProdukController;
 use App\Http\Controllers\Api\ProfilController;
+use App\Http\Controllers\Api\ProfilTokoController;
 use App\Http\Controllers\Api\SatuanController;
 use App\Http\Controllers\Api\TokoController;
 use App\Http\Controllers\Api\TransaksiController;
@@ -32,6 +33,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Layar kasir: status toko & metode bayar
     Route::get('/toko/status', [TokoController::class, 'status']);
     Route::get('/pembayaran/metode', [TokoController::class, 'metodeBayar']);
+    // Nama & logo toko juga tampil di Beranda kasir dan struk, jadi kasir boleh membaca.
+    Route::get('/toko', [ProfilTokoController::class, 'show']);
 
     // Langkah 1: pilih produk
     Route::get('/kategori', [KategoriController::class, 'index']);
@@ -87,4 +90,9 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     Route::get('/dashboard', [LaporanController::class, 'dashboard']);
     Route::get('/laporan/ringkasan', [LaporanController::class, 'ringkasan']);
     Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor']);
+
+    // Pengaturan toko
+    Route::put('/toko', [ProfilTokoController::class, 'update']);
+    Route::post('/toko/logo', [ProfilTokoController::class, 'unggahLogo']);
+    Route::delete('/toko/logo', [ProfilTokoController::class, 'hapusLogo']);
 });

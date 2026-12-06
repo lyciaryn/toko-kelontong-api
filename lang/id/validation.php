@@ -122,5 +122,9 @@ return [
         'stok_minimum' => 'stok minimum',
         'tgl_kedaluwarsa' => 'tanggal kedaluwarsa',
         'foto' => 'foto',
+        'nama_toko' => 'nama toko',
+        'alamat' => 'alamat',
+        'no_whatsapp' => 'nomor WhatsApp',
+        'logo' => 'logo',
     ],
 ];

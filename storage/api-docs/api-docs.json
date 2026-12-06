@@ -2772,6 +2772,267 @@
                 ]
             }
         },
+        "/api/toko": {
+            "get": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Lihat profil toko",
+                "description": "Boleh untuk pemilik dan kasir, karena nama toko juga tampil di Beranda dan struk.",
+                "operationId": "lihatProfilToko",
+                "responses": {
+                    "200": {
+                        "description": "Profil toko",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfilToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "404": {
+                        "description": "Profil toko belum pernah diisi",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profil toko belum diatur."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Ubah profil toko (pemilik)",
+                "description": "Kalau profil toko belum ada (database baru), baris pengaturan dibuat otomatis.",
+                "operationId": "ubahProfilToko",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfilTokoInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profil toko disimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profil toko disimpan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfilToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "422": {
+                        "description": "Input tidak valid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Nama toko minimal 3 huruf."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "nama_toko": [
+                                                    "Nama toko minimal 3 huruf."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/toko/logo": {
+            "post": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Unggah atau ganti logo toko (pemilik)",
+                "description": "multipart/form-data dengan kolom logo (JPG atau PNG, maksimal 2 MB). Logo lama otomatis dihapus.",
+                "operationId": "unggahLogoToko",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "logo": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "logo"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Logo tersimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logo toko disimpan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfilToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "description": "Profil toko belum diisi, simpan profil dulu",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profil toko belum diatur."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Hapus logo toko (pemilik)",
+                "description": "Setelah dihapus, aplikasi kembali menampilkan ikon toko bawaan.",
+                "operationId": "hapusLogoToko",
+                "responses": {
+                    "200": {
+                        "description": "Logo dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logo toko dihapus."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfilToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "description": "Profil toko belum diisi",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profil toko belum diatur."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/satuan": {
             "get": {
                 "tags": [
@@ -4315,6 +4576,64 @@
                         }
                     }
                 }
+            },
+            "ProfilToko": {
+                "type": "object",
+                "description": "Identitas toko yang tampil di aplikasi dan struk.",
+                "properties": {
+                    "nama_toko": {
+                        "type": "string",
+                        "example": "Toko Berkah Sari"
+                    },
+                    "alamat": {
+                        "type": "string",
+                        "example": "Jl. Kenanga No. 12, Bandung"
+                    },
+                    "no_whatsapp": {
+                        "type": "string",
+                        "example": "0812-3456-7890"
+                    },
+                    "logo_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "http://10.0.2.2:8000/storage/toko/logo.jpg"
+                    },
+                    "diperbarui_pada": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "example": "2026-12-06T07:30:00+07:00"
+                    }
+                }
+            },
+            "ProfilTokoInput": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "nama_toko": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 100,
+                        "example": "Toko Berkah Sari"
+                    },
+                    "alamat": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 255,
+                        "example": "Jl. Kenanga No. 12, Bandung"
+                    },
+                    "no_whatsapp": {
+                        "type": "string",
+                        "description": "Minimal 10 angka; boleh memakai spasi, tanda hubung, atau awalan +62",
+                        "maxLength": 20,
+                        "example": "0812-3456-7890"
+                    }
+                },
+                "required": [
+                    "nama_toko",
+                    "alamat",
+                    "no_whatsapp"
+                ]
             }
         },
         "responses": {
@@ -4455,6 +4774,10 @@
         {
             "name": "Laporan",
             "description": "Khusus pemilik: beranda (dashboard), ringkasan penjualan, dan ekspor laporan"
+        },
+        {
+            "name": "Pengaturan Toko",
+            "description": "Profil toko (nama, alamat, WhatsApp, logo). Semua akun boleh melihat, hanya pemilik yang boleh mengubah"
         },
         {
             "name": "Impor Produk",

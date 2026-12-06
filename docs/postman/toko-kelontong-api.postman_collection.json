@@ -8008,6 +8008,675 @@
             ]
         },
         {
+            "name": "Pengaturan Toko",
+            "description": "Profil toko (nama, alamat, WhatsApp, logo). Semua akun boleh melihat, hanya pemilik yang boleh mengubah",
+            "item": [
+                {
+                    "name": "Lihat profil toko",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko"
+                            ]
+                        },
+                        "description": "Boleh untuk pemilik dan kasir, karena nama toko juga tampil di Beranda dan struk."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Profil toko",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"nama_toko\": \"Toko Berkah Sari\",\n        \"alamat\": \"Jl. Kenanga No. 12, Bandung\",\n        \"no_whatsapp\": \"0812-3456-7890\",\n        \"logo_url\": \"http://10.0.2.2:8000/storage/toko/logo.jpg\",\n        \"diperbarui_pada\": \"2026-12-06T07:30:00+07:00\"\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Profil toko belum pernah diisi",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko belum pernah diisi",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Profil toko belum diatur.\"\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Ubah profil toko (pemilik)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko"
+                            ]
+                        },
+                        "description": "Kalau profil toko belum ada (database baru), baris pengaturan dibuat otomatis.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nama_toko\": \"Toko Berkah Sari\",\n    \"alamat\": \"Jl. Kenanga No. 12, Bandung\",\n    \"no_whatsapp\": \"0812-3456-7890\"\n}\n",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Profil toko disimpan",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko disimpan",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Profil toko disimpan.\",\n    \"data\": {\n        \"nama_toko\": \"Toko Berkah Sari\",\n        \"alamat\": \"Jl. Kenanga No. 12, Bandung\",\n        \"no_whatsapp\": \"0812-3456-7890\",\n        \"logo_url\": \"http://10.0.2.2:8000/storage/toko/logo.jpg\",\n        \"diperbarui_pada\": \"2026-12-06T07:30:00+07:00\"\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko"
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Input tidak valid",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko"
+                                    ]
+                                }
+                            },
+                            "status": "Input tidak valid",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Nama toko minimal 3 huruf.\",\n    \"errors\": {\n        \"nama_toko\": [\n            \"Nama toko minimal 3 huruf.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Unggah atau ganti logo toko (pemilik)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/logo",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "logo"
+                            ]
+                        },
+                        "description": "multipart/form-data dengan kolom logo (JPG atau PNG, maksimal 2 MB). Logo lama otomatis dihapus.",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "logo",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": ""
+                                }
+                            ]
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Logo tersimpan",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Logo tersimpan",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Logo toko disimpan.\",\n    \"data\": {\n        \"nama_toko\": \"Toko Berkah Sari\",\n        \"alamat\": \"Jl. Kenanga No. 12, Bandung\",\n        \"no_whatsapp\": \"0812-3456-7890\",\n        \"logo_url\": \"http://10.0.2.2:8000/storage/toko/logo.jpg\",\n        \"diperbarui_pada\": \"2026-12-06T07:30:00+07:00\"\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Profil toko belum diisi, simpan profil dulu",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko belum diisi, simpan profil dulu",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Profil toko belum diatur.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Input tidak valid atau ditolak aturan bisnis",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Input tidak valid atau ditolak aturan bisnis",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang.\",\n    \"errors\": {\n        \"qty\": [\n            \"Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Hapus logo toko (pemilik)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/logo",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "logo"
+                            ]
+                        },
+                        "description": "Setelah dihapus, aplikasi kembali menampilkan ikon toko bawaan."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Logo dihapus",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Logo dihapus",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Logo toko dihapus.\",\n    \"data\": {\n        \"nama_toko\": \"Toko Berkah Sari\",\n        \"alamat\": \"Jl. Kenanga No. 12, Bandung\",\n        \"no_whatsapp\": \"0812-3456-7890\",\n        \"logo_url\": \"http://10.0.2.2:8000/storage/toko/logo.jpg\",\n        \"diperbarui_pada\": \"2026-12-06T07:30:00+07:00\"\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Profil toko belum diisi",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/logo",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "logo"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko belum diisi",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Profil toko belum diatur.\"\n}\n"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Impor Produk",
             "description": "Khusus pemilik: impor banyak produk sekaligus dari file Excel/CSV",
             "item": [
