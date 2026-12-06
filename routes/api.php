@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\KasirController;
 use App\Http\Controllers\Api\KategoriController;
 use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\LaporanController;
+use App\Http\Controllers\Api\MetodePembayaranController;
 use App\Http\Controllers\Api\NotifikasiController;
 use App\Http\Controllers\Api\ProdukController;
 use App\Http\Controllers\Api\ProfilController;
@@ -99,4 +100,9 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     Route::post('/toko/logo', [ProfilTokoController::class, 'unggahLogo']);
     Route::delete('/toko/logo', [ProfilTokoController::class, 'hapusLogo']);
     Route::put('/toko/jam-operasional', [JamOperasionalController::class, 'update']);
+    Route::get('/toko/pembayaran', [MetodePembayaranController::class, 'index']);
+    Route::put('/toko/pembayaran', [MetodePembayaranController::class, 'update']);
+    Route::post('/toko/qris', [MetodePembayaranController::class, 'pasangQris']);
+    Route::patch('/toko/qris/{qris}/pakai', [MetodePembayaranController::class, 'pakaiQris'])->whereNumber('qris');
+    Route::delete('/toko/qris/{qris}', [MetodePembayaranController::class, 'copotQris'])->whereNumber('qris');
 });

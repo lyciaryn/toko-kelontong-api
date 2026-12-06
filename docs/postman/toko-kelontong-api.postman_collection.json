@@ -8993,6 +8993,1053 @@
             ]
         },
         {
+            "name": "Metode Pembayaran",
+            "description": "Khusus pemilik: nyalakan/matikan tunai, transfer, QRIS, dan kelola gambar QRIS. Kasir membaca hasilnya lewat GET /api/pembayaran/metode",
+            "item": [
+                {
+                    "name": "Lihat pengaturan metode bayar dan daftar QRIS (pemilik)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/pembayaran",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "pembayaran"
+                            ]
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Pengaturan metode bayar",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Pengaturan metode bayar",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"tunai_aktif\": true,\n        \"transfer_aktif\": false,\n        \"qris_aktif\": true,\n        \"qris_siap\": true,\n        \"akun_qris\": [\n            {\n                \"id_qris\": 1,\n                \"nama_qris\": \"QRIS BRI Toko Berkah\",\n                \"nama_merchant\": \"TOKO BERKAH SARI\",\n                \"kota_merchant\": \"BANDUNG\",\n                \"nmid\": \"ID1024300158823\",\n                \"payload_qr\": \"\",\n                \"gambar_url\": \"http://localhost:8000/storage/qris/abc.png\",\n                \"terverifikasi\": true,\n                \"dipakai_di_kasir\": true,\n                \"dibuat_pada\": \"2026-12-05T09:15:00+07:00\"\n            }\n        ]\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Profil toko belum diisi, simpan profil dulu",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko belum diisi, simpan profil dulu",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Profil toko belum diatur. Simpan profil toko dulu.\"\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Nyalakan atau matikan metode bayar (pemilik)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/pembayaran",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "pembayaran"
+                            ]
+                        },
+                        "description": "Kirim ketiga saklar sekaligus. Minimal satu metode harus tetap bisa dipakai kasir; QRIS baru dihitung kalau sudah ada QRIS yang dipakai di kasir. Kalau ada yang berubah, kasir aktif mendapat notifikasi.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"tunai_aktif\": true,\n    \"transfer_aktif\": false,\n    \"qris_aktif\": true\n}\n",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Disimpan",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Disimpan",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Metode pembayaran disimpan.\",\n    \"data\": {\n        \"tunai_aktif\": true,\n        \"transfer_aktif\": false,\n        \"qris_aktif\": true,\n        \"qris_siap\": true,\n        \"akun_qris\": [\n            {\n                \"id_qris\": 1,\n                \"nama_qris\": \"QRIS BRI Toko Berkah\",\n                \"nama_merchant\": \"TOKO BERKAH SARI\",\n                \"kota_merchant\": \"BANDUNG\",\n                \"nmid\": \"ID1024300158823\",\n                \"payload_qr\": \"\",\n                \"gambar_url\": \"http://localhost:8000/storage/qris/abc.png\",\n                \"terverifikasi\": true,\n                \"dipakai_di_kasir\": true,\n                \"dibuat_pada\": \"2026-12-05T09:15:00+07:00\"\n            }\n        ]\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Profil toko belum diisi, simpan profil dulu",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko belum diisi, simpan profil dulu",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Profil toko belum diatur. Simpan profil toko dulu.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Semua metode mati",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/pembayaran",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "pembayaran"
+                                    ]
+                                }
+                            },
+                            "status": "Semua metode mati",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Minimal satu metode pembayaran harus tetap aktif.\",\n    \"errors\": {\n        \"metode\": [\n            \"Minimal satu metode pembayaran harus tetap aktif.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Pasang QRIS baru (pemilik)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/qris",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "qris"
+                            ]
+                        },
+                        "description": "multipart/form-data. Aplikasi membaca kode QR dari foto/poster di HP, lalu mengirim gambar QR yang sudah dipotong beserta isi kodenya (payload_qr). Server memeriksa ulang isi kode (CRC, harus QRIS statis) dan mengambil nama merchant, kota, serta NMID dari situ. QRIS pertama, atau yang dikirim dengan dipakai_di_kasir=true, langsung dipakai di kasir. QRIS yang pernah dicopot bisa dipasang lagi.",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "gambar",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "JPG atau PNG, maksimal 2 MB"
+                                },
+                                {
+                                    "key": "payload_qr",
+                                    "type": "text",
+                                    "value": "00020101021151440014ID.CO.QRIS.WWW0215ID10243001588230303UMI5204541153033605802ID5916TOKO BERKAH SARI6007BANDUNG63047CDD"
+                                },
+                                {
+                                    "key": "nama_qris",
+                                    "type": "text",
+                                    "value": "QRIS BRI Toko Berkah"
+                                },
+                                {
+                                    "key": "dipakai_di_kasir",
+                                    "type": "text",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 · QRIS terpasang",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris"
+                                    ]
+                                }
+                            },
+                            "status": "QRIS terpasang",
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"QRIS BRI Toko Berkah terpasang dan dipakai di kasir.\",\n    \"data\": {\n        \"tunai_aktif\": true,\n        \"transfer_aktif\": false,\n        \"qris_aktif\": true,\n        \"qris_siap\": true,\n        \"akun_qris\": [\n            {\n                \"id_qris\": 1,\n                \"nama_qris\": \"QRIS BRI Toko Berkah\",\n                \"nama_merchant\": \"TOKO BERKAH SARI\",\n                \"kota_merchant\": \"BANDUNG\",\n                \"nmid\": \"ID1024300158823\",\n                \"payload_qr\": \"\",\n                \"gambar_url\": \"http://localhost:8000/storage/qris/abc.png\",\n                \"terverifikasi\": true,\n                \"dipakai_di_kasir\": true,\n                \"dibuat_pada\": \"2026-12-05T09:15:00+07:00\"\n            }\n        ]\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris"
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Profil toko belum diisi, simpan profil dulu",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris"
+                                    ]
+                                }
+                            },
+                            "status": "Profil toko belum diisi, simpan profil dulu",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Profil toko belum diatur. Simpan profil toko dulu.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Gambar/kode tidak valid, nama atau NMID sudah dipakai",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris"
+                                    ]
+                                }
+                            },
+                            "status": "Gambar/kode tidak valid, nama atau NMID sudah dipakai",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Ini QRIS dinamis yang hanya berlaku untuk sekali bayar. Pasang QRIS statis dari bank atau e-wallet.\",\n    \"errors\": {\n        \"payload_qr\": [\n            \"Ini QRIS dinamis yang hanya berlaku untuk sekali bayar. Pasang QRIS statis dari bank atau e-wallet.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Jadikan QRIS ini yang tampil di kasir (pemilik)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/qris/:id_qris/pakai",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "qris",
+                                ":id_qris",
+                                "pakai"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id_qris",
+                                    "value": "1",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "description": "Hanya satu QRIS yang dipakai di kasir; yang sebelumnya otomatis dilepas."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · QRIS dipakai di kasir",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris/pakai",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris",
+                                        "pakai"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "QRIS dipakai di kasir",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"QRIS BRI Toko Berkah sekarang dipakai di kasir.\",\n    \"data\": {\n        \"tunai_aktif\": true,\n        \"transfer_aktif\": false,\n        \"qris_aktif\": true,\n        \"qris_siap\": true,\n        \"akun_qris\": [\n            {\n                \"id_qris\": 1,\n                \"nama_qris\": \"QRIS BRI Toko Berkah\",\n                \"nama_merchant\": \"TOKO BERKAH SARI\",\n                \"kota_merchant\": \"BANDUNG\",\n                \"nmid\": \"ID1024300158823\",\n                \"payload_qr\": \"\",\n                \"gambar_url\": \"http://localhost:8000/storage/qris/abc.png\",\n                \"terverifikasi\": true,\n                \"dipakai_di_kasir\": true,\n                \"dibuat_pada\": \"2026-12-05T09:15:00+07:00\"\n            }\n        ]\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris/pakai",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris",
+                                        "pakai"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris/pakai",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris",
+                                        "pakai"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Data tidak ditemukan",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris/pakai",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris",
+                                        "pakai"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Data tidak ditemukan",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Produk tidak ditemukan.\"\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Copot QRIS (pemilik)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/toko/qris/:id_qris",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "toko",
+                                "qris",
+                                ":id_qris"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id_qris",
+                                    "value": "1",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "description": "Soft delete: riwayat transaksi lama yang memakai QRIS ini tetap utuh. Ditolak kalau QRIS ini satu-satunya metode bayar yang masih aktif. Kalau yang dicopot sedang dipakai di kasir, pemilik perlu memilih QRIS lain."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · QRIS dicopot",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "QRIS dicopot",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"QRIS GoPay dicopot.\",\n    \"data\": {\n        \"tunai_aktif\": true,\n        \"transfer_aktif\": false,\n        \"qris_aktif\": true,\n        \"qris_siap\": true,\n        \"akun_qris\": [\n            {\n                \"id_qris\": 1,\n                \"nama_qris\": \"QRIS BRI Toko Berkah\",\n                \"nama_merchant\": \"TOKO BERKAH SARI\",\n                \"kota_merchant\": \"BANDUNG\",\n                \"nmid\": \"ID1024300158823\",\n                \"payload_qr\": \"\",\n                \"gambar_url\": \"http://localhost:8000/storage/qris/abc.png\",\n                \"terverifikasi\": true,\n                \"dipakai_di_kasir\": true,\n                \"dibuat_pada\": \"2026-12-05T09:15:00+07:00\"\n            }\n        ]\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Data tidak ditemukan",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Data tidak ditemukan",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Produk tidak ditemukan.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · QRIS satu-satunya metode yang aktif",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/toko/qris/:id_qris",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "toko",
+                                        "qris",
+                                        ":id_qris"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_qris",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "QRIS satu-satunya metode yang aktif",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"QRIS ini satu-satunya metode bayar yang aktif. Nyalakan Tunai atau Transfer dulu sebelum mencopotnya.\",\n    \"errors\": {\n        \"metode\": [\n            \"QRIS ini satu-satunya metode bayar yang aktif. Nyalakan Tunai atau Transfer dulu sebelum mencopotnya.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Impor Produk",
             "description": "Khusus pemilik: impor banyak produk sekaligus dari file Excel/CSV",
             "item": [
