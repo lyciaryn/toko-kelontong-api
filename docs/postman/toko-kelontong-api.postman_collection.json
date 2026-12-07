@@ -449,7 +449,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"message\": \"Data akun dimuat.\",\n    \"data\": {\n        \"id_pengguna\": 1,\n        \"nama\": \"Pemilik Toko\",\n        \"email\": \"pemilik@toko.test\",\n        \"no_hp\": \"081332297095\",\n        \"peran\": \"pemilik\",\n        \"status\": \"aktif\",\n        \"preferensi_notifikasi\": {\n            \"stok_menipis\": true,\n            \"kedaluwarsa\": true,\n            \"transaksi_besar\": true,\n            \"tutup_kas\": false\n        }\n    }\n}\n"
+                            "body": "{\n    \"message\": \"Data akun dimuat.\",\n    \"data\": {\n        \"id_pengguna\": 1,\n        \"nama\": \"Pemilik Toko\",\n        \"email\": \"pemilik@toko.test\",\n        \"no_hp\": \"081332297095\",\n        \"peran\": \"pemilik\",\n        \"status\": \"aktif\",\n        \"preferensi_notifikasi\": {\n            \"stok_menipis\": true,\n            \"kedaluwarsa\": true,\n            \"transaksi_besar\": true,\n            \"tutup_kas\": false,\n            \"keamanan\": true,\n            \"akun_kasir\": true,\n            \"impor\": true,\n            \"perubahan_harga\": true,\n            \"pembayaran\": true\n        }\n    }\n}\n"
                         },
                         {
                             "name": "401 · Belum login atau token tidak valid",
@@ -539,7 +539,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"message\": \"Data akun dimuat.\",\n    \"data\": {\n        \"id_pengguna\": 1,\n        \"nama\": \"Pemilik Toko\",\n        \"email\": \"pemilik@toko.test\",\n        \"no_hp\": \"081332297095\",\n        \"peran\": \"pemilik\",\n        \"status\": \"aktif\",\n        \"preferensi_notifikasi\": {\n            \"stok_menipis\": true,\n            \"kedaluwarsa\": true,\n            \"transaksi_besar\": true,\n            \"tutup_kas\": false\n        }\n    }\n}\n"
+                            "body": "{\n    \"message\": \"Data akun dimuat.\",\n    \"data\": {\n        \"id_pengguna\": 1,\n        \"nama\": \"Pemilik Toko\",\n        \"email\": \"pemilik@toko.test\",\n        \"no_hp\": \"081332297095\",\n        \"peran\": \"pemilik\",\n        \"status\": \"aktif\",\n        \"preferensi_notifikasi\": {\n            \"stok_menipis\": true,\n            \"kedaluwarsa\": true,\n            \"transaksi_besar\": true,\n            \"tutup_kas\": false,\n            \"keamanan\": true,\n            \"akun_kasir\": true,\n            \"impor\": true,\n            \"perubahan_harga\": true,\n            \"pembayaran\": true\n        }\n    }\n}\n"
                         },
                         {
                             "name": "401 · Belum login atau token tidak valid",
@@ -1045,7 +1045,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"message\": \"Pengaturan notifikasi disimpan.\",\n    \"data\": {\n        \"preferensi_notifikasi\": {\n            \"stok_menipis\": true,\n            \"kedaluwarsa\": true,\n            \"transaksi_besar\": true,\n            \"tutup_kas\": false\n        }\n    }\n}\n"
+                            "body": "{\n    \"message\": \"Pengaturan notifikasi disimpan.\",\n    \"data\": {\n        \"preferensi_notifikasi\": {\n            \"stok_menipis\": true,\n            \"kedaluwarsa\": true,\n            \"transaksi_besar\": true,\n            \"tutup_kas\": false,\n            \"keamanan\": true,\n            \"akun_kasir\": true,\n            \"impor\": true,\n            \"perubahan_harga\": true,\n            \"pembayaran\": true\n        }\n    }\n}\n"
                         },
                         {
                             "name": "401 · Belum login atau token tidak valid",

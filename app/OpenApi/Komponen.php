@@ -191,7 +191,7 @@ use OpenApi\Attributes as OA;
     schema: 'Notifikasi',
     properties: [
         new OA\Property(property: 'id_notifikasi', type: 'integer', example: 93),
-        new OA\Property(property: 'tipe', type: 'string', enum: ['stok_habis', 'stok_menipis', 'kedaluwarsa', 'transaksi_besar', 'tutup_kas'], example: 'stok_habis'),
+        new OA\Property(property: 'tipe', type: 'string', enum: ['stok_habis', 'stok_menipis', 'kedaluwarsa', 'transaksi_besar', 'tutup_kas', 'jam_operasional', 'pembayaran', 'keamanan', 'akun_kasir', 'impor', 'perubahan_harga'], example: 'stok_habis'),
         new OA\Property(property: 'judul', type: 'string', example: 'Gula Pasir habis'),
         new OA\Property(property: 'pesan', type: 'string', example: 'Stok terakhir terjual. Produk tidak bisa dijual sampai stok diisi.'),
         new OA\Property(property: 'id_produk', type: 'integer', nullable: true, example: 2),
@@ -222,6 +222,11 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'kedaluwarsa', type: 'boolean', example: true),
         new OA\Property(property: 'transaksi_besar', type: 'boolean', example: true),
         new OA\Property(property: 'tutup_kas', type: 'boolean', example: false),
+        new OA\Property(property: 'keamanan', type: 'boolean', example: true, description: 'Pemilik: 3 kali gagal masuk atau akun terkunci'),
+        new OA\Property(property: 'akun_kasir', type: 'boolean', example: true, description: 'Pemilik: akun kasir dibuat, diaktifkan, atau dinonaktifkan'),
+        new OA\Property(property: 'impor', type: 'boolean', example: true, description: 'Pemilik: impor produk dengan baris gagal'),
+        new OA\Property(property: 'perubahan_harga', type: 'boolean', example: true, description: 'Kasir: harga jual produk diubah'),
+        new OA\Property(property: 'pembayaran', type: 'boolean', example: true, description: 'Kasir: metode bayar atau QRIS diubah'),
     ],
 )]
 #[OA\Schema(

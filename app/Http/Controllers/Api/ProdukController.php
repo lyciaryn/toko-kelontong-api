@@ -7,6 +7,8 @@ use App\Http\Requests\ProdukRequest;
 use App\Http\Resources\ProdukResource;
 use App\Models\Produk;
 use App\Services\KeranjangService;
+use App\Services\NotifikasiService;
+use App\Support\Format;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -139,7 +141,17 @@ class ProdukController extends Controller
     )]
     public function update(ProdukRequest $request, Produk $produk): JsonResponse
     {
+        $hargaLama = (float) $produk->harga_jual;
         $produk->update($request->validated());
+
+        // Kasir diberi tahu supaya tidak kaget harga di layar kasir berubah.
+        if ((float) $produk->harga_jual !== $hargaLama) {
+            $satuan = $produk->satuan?->nama_satuan ?? 'satuan';
+            app(NotifikasiService::class)->kirim('perubahan_harga',
+                "Harga {$produk->nama_produk} ".((float) $produk->harga_jual > $hargaLama ? 'naik' : 'turun'),
+                'Rp'.Format::rupiah($hargaLama).' → Rp'.Format::rupiah($produk->harga_jual)." per {$satuan}. Layar kasir sudah memakai harga baru.",
+                'kasir', ['id_produk' => $produk->id_produk]);
+        }
 
         return $this->respons($produk, 'Produk berhasil diperbarui.');
     }

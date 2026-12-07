@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Models\Pengguna;
+use App\Services\NotifikasiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -102,6 +103,9 @@ class KasirController extends Controller
             'preferensi_notifikasi' => Pengguna::PREF_NOTIF_DEFAULT,
         ]);
 
+        app(NotifikasiService::class)->kirim('akun_kasir', "Akun kasir {$kasir->nama} dibuat",
+            "{$kasir->email} bisa langsung masuk dan mencatat transaksi.", 'pemilik');
+
         return response()->json([
             'message' => 'Akun kasir sukses dibuat.',
             'data' => $kasir->only(self::KOLOM),
@@ -185,6 +189,14 @@ class KasirController extends Controller
 
         if ($data['status'] === 'nonaktif') {
             $kasir->tokens()->delete();
+        }
+
+        if ($kasir->wasChanged('status')) {
+            $nama = explode(' ', $kasir->nama)[0];
+            app(NotifikasiService::class)->kirim('akun_kasir',
+                "Akun {$kasir->nama} ".($data['status'] === 'aktif' ? 'diaktifkan' : 'dinonaktifkan'),
+                $data['status'] === 'aktif' ? "{$nama} bisa masuk lagi." : "{$nama} tidak bisa masuk sampai akunnya diaktifkan lagi.",
+                'pemilik');
         }
 
         return response()->json([

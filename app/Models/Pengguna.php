@@ -26,6 +26,13 @@ class Pengguna extends Authenticatable
         'kedaluwarsa' => true,
         'transaksi_besar' => true,
         'tutup_kas' => true,
+        // Pemilik: 3 kali gagal masuk, akun kasir dibuat/diaktifkan/dinonaktifkan, impor dengan baris gagal.
+        'keamanan' => true,
+        'akun_kasir' => true,
+        'impor' => true,
+        // Kasir: harga jual diubah pemilik, metode bayar/QRIS diubah pemilik.
+        'perubahan_harga' => true,
+        'pembayaran' => true,
     ];
 
     protected function casts(): array
