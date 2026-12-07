@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AturanTokoController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FotoProdukController;
 use App\Http\Controllers\Api\ImporProdukController;
@@ -112,6 +113,8 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     Route::post('/toko/logo', [ProfilTokoController::class, 'unggahLogo']);
     Route::delete('/toko/logo', [ProfilTokoController::class, 'hapusLogo']);
     Route::put('/toko/jam-operasional', [JamOperasionalController::class, 'update']);
+    Route::get('/toko/aturan', [AturanTokoController::class, 'show']);
+    Route::put('/toko/aturan', [AturanTokoController::class, 'update']);
     Route::get('/toko/pembayaran', [MetodePembayaranController::class, 'index']);
     Route::put('/toko/pembayaran', [MetodePembayaranController::class, 'update']);
     Route::post('/toko/qris', [MetodePembayaranController::class, 'pasangQris']);
