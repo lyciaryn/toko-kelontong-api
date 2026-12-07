@@ -7540,6 +7540,607 @@
             ]
         },
         {
+            "name": "Stok Masuk",
+            "description": "Khusus pemilik: isi stok per satuan atau per kemasan (dus, renteng) dan riwayatnya",
+            "item": [
+                {
+                    "name": "Riwayat isi stok satu produk (pemilik)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "produk",
+                                ":id_produk",
+                                "stok-masuk"
+                            ],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "10",
+                                    "description": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": true
+                                }
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id_produk",
+                                    "value": "1",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "description": "Terbaru di atas. Dipakai di form produk (\"Riwayat isi stok\") dan untuk mengisi awal form isi stok dengan kemasan, isi, harga, dan tempat beli terakhir."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Riwayat isi stok (berhalaman)",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "per_page",
+                                            "value": "10",
+                                            "description": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1",
+                                            "description": "",
+                                            "disabled": true
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Riwayat isi stok (berhalaman)",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"id_stok_masuk\": 12,\n            \"waktu\": \"2026-12-07T09:15:00+07:00\",\n            \"cara\": \"kemasan\",\n            \"qty_masuk\": 48,\n            \"harga_beli_satuan\": 2625,\n            \"total_belanja\": 126000,\n            \"kemasan\": {\n                \"id_satuan\": 7,\n                \"nama_satuan\": \"Dus\",\n                \"singkatan\": \"dus\",\n                \"jumlah\": 2,\n                \"isi\": 24,\n                \"harga\": 63000\n            },\n            \"nama_supplier\": \"Toko Tri Wijaya\",\n            \"dicatat_oleh\": {\n                \"id_pengguna\": 1,\n                \"nama\": \"Wahyudi\"\n            }\n        }\n    ],\n    \"links\": {},\n    \"meta\": {}\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "per_page",
+                                            "value": "10",
+                                            "description": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1",
+                                            "description": "",
+                                            "disabled": true
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "per_page",
+                                            "value": "10",
+                                            "description": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1",
+                                            "description": "",
+                                            "disabled": true
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Data tidak ditemukan",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "per_page",
+                                            "value": "10",
+                                            "description": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1",
+                                            "description": "",
+                                            "disabled": true
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Data tidak ditemukan",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Produk tidak ditemukan.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Input tidak valid atau ditolak aturan bisnis",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "per_page",
+                                            "value": "10",
+                                            "description": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "page",
+                                            "value": "1",
+                                            "description": "",
+                                            "disabled": true
+                                        }
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Input tidak valid atau ditolak aturan bisnis",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang.\",\n    \"errors\": {\n        \"qty\": [\n            \"Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Isi stok produk (pemilik)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "produk",
+                                ":id_produk",
+                                "stok-masuk"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id_produk",
+                                    "value": "1",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "description": "cara=satuan: kirim qty_masuk. cara=kemasan: kirim id_satuan_kemasan, jumlah_kemasan, isi_per_kemasan, dan boleh harga_per_kemasan; qty_masuk dihitung jumlah × isi dan harga beli per satuan = harga kemasan ÷ isi (dibulatkan ke rupiah). Kalau perbarui_harga_beli true dan hasilnya berbeda, harga beli produk ikut diganti. Tanpa harga kemasan, harga beli satuan dicatat sama dengan harga beli produk saat ini.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"cara\": \"kemasan\",\n    \"id_satuan_kemasan\": 7,\n    \"jumlah_kemasan\": 2,\n    \"isi_per_kemasan\": 24,\n    \"harga_per_kemasan\": 63000,\n    \"perbarui_harga_beli\": true,\n    \"nama_supplier\": \"Toko Tri Wijaya\"\n}\n",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 · Stok bertambah",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Stok bertambah",
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Stok Air Mineral 600 ml bertambah 48 pcs.\",\n    \"data\": {\n        \"stok_masuk\": {\n            \"id_stok_masuk\": 12,\n            \"waktu\": \"2026-12-07T09:15:00+07:00\",\n            \"cara\": \"kemasan\",\n            \"qty_masuk\": 48,\n            \"harga_beli_satuan\": 2625,\n            \"total_belanja\": 126000,\n            \"kemasan\": {\n                \"id_satuan\": 7,\n                \"nama_satuan\": \"Dus\",\n                \"singkatan\": \"dus\",\n                \"jumlah\": 2,\n                \"isi\": 24,\n                \"harga\": 63000\n            },\n            \"nama_supplier\": \"Toko Tri Wijaya\",\n            \"dicatat_oleh\": {\n                \"id_pengguna\": 1,\n                \"nama\": \"Wahyudi\"\n            }\n        },\n        \"produk\": {\n            \"id_produk\": 2,\n            \"nama_produk\": \"Gula Pasir\",\n            \"barcode\": \"8992761100036\",\n            \"foto_url\": \"\",\n            \"harga_jual\": 17500,\n            \"harga_beli\": 15500,\n            \"stok\": 4,\n            \"stok_minimum\": 5,\n            \"stok_habis\": false,\n            \"stok_menipis\": true,\n            \"qty_di_keranjang\": 1,\n            \"tersedia\": 3,\n            \"tgl_kedaluwarsa\": \"2026-12-05\",\n            \"satuan\": {\n                \"id_satuan\": 2,\n                \"nama_satuan\": \"Kilogram\",\n                \"singkatan\": \"kg\",\n                \"boleh_desimal\": true\n            },\n            \"kategori\": {\n                \"id_kategori\": 1,\n                \"nama_kategori\": \"Sembako\",\n                \"warna_penanda\": \"#F59E0B\"\n            }\n        },\n        \"harga_beli_diperbarui\": true\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "403 · Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Login sebagai kasir, padahal fitur ini khusus pemilik",
+                            "code": 403,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Anda tidak punya akses ke fitur ini.\"\n}\n"
+                        },
+                        {
+                            "name": "404 · Data tidak ditemukan",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Data tidak ditemukan",
+                            "code": 404,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Produk tidak ditemukan.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Input tidak valid",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/produk/:id_produk/stok-masuk",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "produk",
+                                        ":id_produk",
+                                        "stok-masuk"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id_produk",
+                                            "value": "1",
+                                            "description": ""
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Input tidak valid",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Satuan Pcs tidak boleh desimal.\",\n    \"errors\": {\n        \"isi_per_kemasan\": [\n            \"Satuan Pcs tidak boleh desimal.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Laporan",
             "description": "Khusus pemilik: beranda (dashboard), ringkasan penjualan, dan ekspor laporan",
             "item": [

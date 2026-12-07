@@ -342,6 +342,54 @@ use OpenApi\Attributes as OA;
     ],
 )]
 #[OA\Schema(
+    schema: 'StokMasuk',
+    properties: [
+        new OA\Property(property: 'id_stok_masuk', type: 'integer', example: 12),
+        new OA\Property(property: 'waktu', type: 'string', format: 'date-time', example: '2026-12-07T09:15:00+07:00'),
+        new OA\Property(property: 'cara', type: 'string', enum: ['satuan', 'kemasan'], example: 'kemasan'),
+        new OA\Property(property: 'qty_masuk', type: 'number', example: 48, description: 'Dalam satuan produk'),
+        new OA\Property(property: 'harga_beli_satuan', type: 'number', example: 2625),
+        new OA\Property(property: 'total_belanja', type: 'number', example: 126000, description: 'Harga kemasan × jumlah kemasan, atau qty × harga beli satuan'),
+        new OA\Property(property: 'kemasan', type: 'object', nullable: true, description: 'null kalau diisi per satuan', properties: [
+            new OA\Property(property: 'id_satuan', type: 'integer', example: 7),
+            new OA\Property(property: 'nama_satuan', type: 'string', example: 'Dus'),
+            new OA\Property(property: 'singkatan', type: 'string', example: 'dus'),
+            new OA\Property(property: 'jumlah', type: 'integer', example: 2),
+            new OA\Property(property: 'isi', type: 'number', example: 24),
+            new OA\Property(property: 'harga', type: 'number', nullable: true, example: 63000),
+        ]),
+        new OA\Property(property: 'nama_supplier', type: 'string', nullable: true, example: 'Toko Tri Wijaya'),
+        new OA\Property(property: 'dicatat_oleh', type: 'object', properties: [
+            new OA\Property(property: 'id_pengguna', type: 'integer', example: 1),
+            new OA\Property(property: 'nama', type: 'string', example: 'Wahyudi'),
+        ]),
+    ],
+)]
+#[OA\Schema(
+    schema: 'StokMasukInput',
+    required: ['cara'],
+    description: 'Per satuan cukup {"cara": "satuan", "qty_masuk": 10}. Contoh di bawah untuk per kemasan.',
+    example: [
+        'cara' => 'kemasan',
+        'id_satuan_kemasan' => 7,
+        'jumlah_kemasan' => 2,
+        'isi_per_kemasan' => 24,
+        'harga_per_kemasan' => 63000,
+        'perbarui_harga_beli' => true,
+        'nama_supplier' => 'Toko Tri Wijaya',
+    ],
+    properties: [
+        new OA\Property(property: 'cara', type: 'string', enum: ['satuan', 'kemasan'], example: 'kemasan'),
+        new OA\Property(property: 'qty_masuk', type: 'number', example: 10, description: 'Wajib kalau cara=satuan. Desimal hanya untuk satuan boleh_desimal'),
+        new OA\Property(property: 'id_satuan_kemasan', type: 'integer', example: 7, description: 'Wajib kalau cara=kemasan. Satuan bukan desimal dan bukan satuan produk itu sendiri'),
+        new OA\Property(property: 'jumlah_kemasan', type: 'integer', example: 2, description: 'Wajib kalau cara=kemasan'),
+        new OA\Property(property: 'isi_per_kemasan', type: 'number', example: 24, description: 'Wajib kalau cara=kemasan'),
+        new OA\Property(property: 'harga_per_kemasan', type: 'number', nullable: true, example: 63000, description: 'Opsional, untuk menghitung harga beli per satuan'),
+        new OA\Property(property: 'perbarui_harga_beli', type: 'boolean', example: true, description: 'Ganti harga beli produk dengan harga kemasan ÷ isi'),
+        new OA\Property(property: 'nama_supplier', type: 'string', nullable: true, example: 'Toko Tri Wijaya', description: 'Tempat beli, teks bebas'),
+    ],
+)]
+#[OA\Schema(
     schema: 'AkunQris',
     properties: [
         new OA\Property(property: 'id_qris', type: 'integer', example: 1),
