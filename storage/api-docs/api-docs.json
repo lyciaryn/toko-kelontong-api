@@ -16,6 +16,102 @@
         }
     ],
     "paths": {
+        "/api/toko/aturan": {
+            "get": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Lihat stok minimum bawaan dan batas transaksi besar (pemilik)",
+                "operationId": "lihatAturanToko",
+                "responses": {
+                    "200": {
+                        "description": "Aturan toko",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AturanToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TokoBelumDiatur"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Ubah stok minimum bawaan dan batas transaksi besar (pemilik)",
+                "description": "Kirim keduanya sekaligus. Stok minimum bawaan hanya mengisi otomatis produk baru; produk lama tetap memakai stok minimumnya sendiri. Batas 0 berarti notifikasi transaksi besar tidak pernah dikirim.",
+                "operationId": "ubahAturanToko",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AturanToko"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Disimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Aturan toko disimpan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/AturanToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TokoBelumDiatur"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/auth/register": {
             "post": {
                 "tags": [
@@ -4599,6 +4695,20 @@
     },
     "components": {
         "schemas": {
+            "AturanToko": {
+                "type": "object",
+                "description": "Dua aturan di layar Pengaturan (khusus pemilik):\n- stok_minimum_default: isian awal \"Stok minimum\" di form produk baru dan impor Excel.\n- batas_transaksi_besar: transaksi dengan total sebesar ini atau lebih mengirim notifikasi ke pemilik. 0 = tidak pernah.",
+                "properties": {
+                    "stok_minimum_default": {
+                        "type": "number",
+                        "example": 5
+                    },
+                    "batas_transaksi_besar": {
+                        "type": "number",
+                        "example": 250000
+                    }
+                }
+            },
             "StatusToko": {
                 "type": "object",
                 "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
