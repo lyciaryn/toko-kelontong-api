@@ -86,6 +86,35 @@ class NotifikasiController extends Controller
         return response()->json(['data' => $this->bentuk($notifikasi)]);
     }
 
+    #[OA\Patch(
+        path: '/api/notifikasi/baca-semua',
+        operationId: 'bacaSemuaNotifikasi',
+        summary: 'Tandai semua notifikasi sudah dibaca',
+        description: 'Untuk tombol "Tandai semua dibaca" di layar Notifikasi. Hanya notifikasi milik pengguna yang login.',
+        security: [['sanctum' => []]],
+        tags: ['Notifikasi'],
+        responses: [
+            new OA\Response(response: 200, description: 'Semua sudah dibaca', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'message', type: 'string', example: '3 notifikasi ditandai dibaca.'),
+                new OA\Property(property: 'jumlah_ditandai', type: 'integer', example: 3),
+                new OA\Property(property: 'jumlah_belum_dibaca', type: 'integer', example: 0),
+            ])),
+            new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
+        ],
+    )]
+    public function bacaSemua(Request $request): JsonResponse
+    {
+        $jumlah = Notifikasi::where('id_pengguna', $request->user()->id_pengguna)
+            ->whereNull('dibaca_pada')
+            ->update(['dibaca_pada' => now()]);
+
+        return response()->json([
+            'message' => $jumlah ? "{$jumlah} notifikasi ditandai dibaca." : 'Semua notifikasi sudah dibaca.',
+            'jumlah_ditandai' => $jumlah,
+            'jumlah_belum_dibaca' => 0,
+        ]);
+    }
+
     private function bentuk(Notifikasi $n): array
     {
         return [

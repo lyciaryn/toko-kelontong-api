@@ -6060,6 +6060,98 @@
                             "body": "{\n    \"message\": \"Produk tidak ditemukan.\"\n}\n"
                         }
                     ]
+                },
+                {
+                    "name": "Tandai semua notifikasi sudah dibaca",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/notifikasi/baca-semua",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "notifikasi",
+                                "baca-semua"
+                            ]
+                        },
+                        "description": "Untuk tombol \"Tandai semua dibaca\" di layar Notifikasi. Hanya notifikasi milik pengguna yang login."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Semua sudah dibaca",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/notifikasi/baca-semua",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "notifikasi",
+                                        "baca-semua"
+                                    ]
+                                }
+                            },
+                            "status": "Semua sudah dibaca",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"3 notifikasi ditandai dibaca.\",\n    \"jumlah_ditandai\": 3,\n    \"jumlah_belum_dibaca\": 0\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/notifikasi/baca-semua",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "notifikasi",
+                                        "baca-semua"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        }
+                    ]
                 }
             ]
         },
