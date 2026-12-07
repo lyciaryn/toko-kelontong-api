@@ -8578,6 +8578,207 @@
             "description": "Khusus pemilik: beranda (dashboard), ringkasan penjualan, dan ekspor laporan",
             "item": [
                 {
+                    "name": "Data layar Beranda untuk rentang waktu yang dipilih (pemilik & kasir)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/beranda",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "beranda"
+                            ],
+                            "query": [
+                                {
+                                    "key": "rentang",
+                                    "value": "hari_ini",
+                                    "description": "Pilihan: hari_ini, kemarin, 7_hari, 30_hari, bulan_ini, kustom",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "dari",
+                                    "value": "2026-12-01",
+                                    "description": "Wajib untuk rentang kustom",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "sampai",
+                                    "value": "2026-12-07",
+                                    "description": "Wajib untuk rentang kustom, paling lambat hari ini, maksimal 90 hari dari tanggal dari",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "Satu endpoint untuk Beranda pemilik dan kasir, mengikuti chip rentang di prototype.\nKasir hanya menghitung transaksi yang ia catat sendiri; laba, per_kasir, stok_menipis, dan segera_kedaluwarsa hanya dikirim ke pemilik.\ngrafik.per = \"jam\" untuk rentang satu hari (dari jam buka sampai jam tutup), selain itu \"hari\".\npembanding membandingkan omzet dengan periode sepanjang sama tepat sebelumnya (\"Hari ini\" dibanding kemarin sampai jam yang sama); persen null kalau periode sebelumnya tanpa penjualan."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Data beranda",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/beranda",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "beranda"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "rentang",
+                                            "value": "hari_ini",
+                                            "description": "Pilihan: hari_ini, kemarin, 7_hari, 30_hari, bulan_ini, kustom",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "dari",
+                                            "value": "2026-12-01",
+                                            "description": "Wajib untuk rentang kustom",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "sampai",
+                                            "value": "2026-12-07",
+                                            "description": "Wajib untuk rentang kustom, paling lambat hari ini, maksimal 90 hari dari tanggal dari",
+                                            "disabled": true
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Data beranda",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Beranda berhasil diambil.\",\n    \"data\": {\n        \"nama_toko\": \"Toko Berkah Sari\",\n        \"rentang\": \"hari_ini\",\n        \"label\": \"Hari ini\",\n        \"dari\": \"2026-12-05\",\n        \"sampai\": \"2026-12-05\",\n        \"jumlah_hari\": 1,\n        \"omzet\": 540000,\n        \"jumlah_transaksi\": 12,\n        \"item_terjual\": 63,\n        \"rata_rata_transaksi\": 45000,\n        \"rata_rata_harian\": 540000,\n        \"laba\": 98000,\n        \"pembanding\": {\n            \"label\": \"kemarin di jam yang sama\",\n            \"omzet\": 480000,\n            \"persen\": 13\n        },\n        \"grafik\": {\n            \"per\": \"jam\",\n            \"titik\": [\n                {\n                    \"mulai\": \"2026-12-05T09:15:00+07:00\",\n                    \"omzet\": 0,\n                    \"jumlah_transaksi\": 1\n                }\n            ]\n        },\n        \"per_metode\": [\n            {\n                \"metode\": \"tunai\",\n                \"total\": 0,\n                \"jumlah\": 1\n            }\n        ],\n        \"terlaris\": [\n            {\n                \"nama_produk\": \"\",\n                \"satuan\": \"\",\n                \"qty\": 0\n            }\n        ],\n        \"per_kasir\": [\n            {\n                \"id_pengguna\": 1,\n                \"nama\": \"\",\n                \"total\": 0,\n                \"jumlah\": 1\n            }\n        ],\n        \"transaksi_terbaru\": [\n            {}\n        ],\n        \"jumlah_stok_menipis\": 3,\n        \"stok_menipis\": [\n            {\n                \"id_produk\": 2,\n                \"nama_produk\": \"Gula Pasir\",\n                \"barcode\": \"8992761100036\",\n                \"foto_url\": \"\",\n                \"harga_jual\": 17500,\n                \"harga_beli\": 15500,\n                \"stok\": 4,\n                \"stok_minimum\": 5,\n                \"stok_habis\": false,\n                \"stok_menipis\": true,\n                \"qty_di_keranjang\": 1,\n                \"tersedia\": 3,\n                \"tgl_kedaluwarsa\": \"2026-12-05\",\n                \"satuan\": {\n                    \"id_satuan\": 2,\n                    \"nama_satuan\": \"Kilogram\",\n                    \"singkatan\": \"kg\",\n                    \"boleh_desimal\": true\n                },\n                \"kategori\": {\n                    \"id_kategori\": 1,\n                    \"nama_kategori\": \"Sembako\",\n                    \"warna_penanda\": \"#F59E0B\"\n                }\n            }\n        ],\n        \"segera_kedaluwarsa\": [\n            {\n                \"id_produk\": 2,\n                \"nama_produk\": \"Gula Pasir\",\n                \"barcode\": \"8992761100036\",\n                \"foto_url\": \"\",\n                \"harga_jual\": 17500,\n                \"harga_beli\": 15500,\n                \"stok\": 4,\n                \"stok_minimum\": 5,\n                \"stok_habis\": false,\n                \"stok_menipis\": true,\n                \"qty_di_keranjang\": 1,\n                \"tersedia\": 3,\n                \"tgl_kedaluwarsa\": \"2026-12-05\",\n                \"satuan\": {\n                    \"id_satuan\": 2,\n                    \"nama_satuan\": \"Kilogram\",\n                    \"singkatan\": \"kg\",\n                    \"boleh_desimal\": true\n                },\n                \"kategori\": {\n                    \"id_kategori\": 1,\n                    \"nama_kategori\": \"Sembako\",\n                    \"warna_penanda\": \"#F59E0B\"\n                }\n            }\n        ]\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/beranda",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "beranda"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "rentang",
+                                            "value": "hari_ini",
+                                            "description": "Pilihan: hari_ini, kemarin, 7_hari, 30_hari, bulan_ini, kustom",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "dari",
+                                            "value": "2026-12-01",
+                                            "description": "Wajib untuk rentang kustom",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "sampai",
+                                            "value": "2026-12-07",
+                                            "description": "Wajib untuk rentang kustom, paling lambat hari ini, maksimal 90 hari dari tanggal dari",
+                                            "disabled": true
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Input tidak valid atau ditolak aturan bisnis",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/beranda",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "beranda"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "rentang",
+                                            "value": "hari_ini",
+                                            "description": "Pilihan: hari_ini, kemarin, 7_hari, 30_hari, bulan_ini, kustom",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "dari",
+                                            "value": "2026-12-01",
+                                            "description": "Wajib untuk rentang kustom",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "sampai",
+                                            "value": "2026-12-07",
+                                            "description": "Wajib untuk rentang kustom, paling lambat hari ini, maksimal 90 hari dari tanggal dari",
+                                            "disabled": true
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Input tidak valid atau ditolak aturan bisnis",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang.\",\n    \"errors\": {\n        \"qty\": [\n            \"Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                },
+                {
                     "name": "Ringkasan penjualan per periode (pemilik)",
                     "request": {
                         "method": "GET",

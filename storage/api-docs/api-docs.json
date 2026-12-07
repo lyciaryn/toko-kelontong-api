@@ -451,6 +451,273 @@
                 ]
             }
         },
+        "/api/beranda": {
+            "get": {
+                "tags": [
+                    "Laporan"
+                ],
+                "summary": "Data layar Beranda untuk rentang waktu yang dipilih (pemilik & kasir)",
+                "description": "Satu endpoint untuk Beranda pemilik dan kasir, mengikuti chip rentang di prototype.\nKasir hanya menghitung transaksi yang ia catat sendiri; laba, per_kasir, stok_menipis, dan segera_kedaluwarsa hanya dikirim ke pemilik.\ngrafik.per = \"jam\" untuk rentang satu hari (dari jam buka sampai jam tutup), selain itu \"hari\".\npembanding membandingkan omzet dengan periode sepanjang sama tepat sebelumnya (\"Hari ini\" dibanding kemarin sampai jam yang sama); persen null kalau periode sebelumnya tanpa penjualan.",
+                "operationId": "beranda",
+                "parameters": [
+                    {
+                        "name": "rentang",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "hari_ini",
+                                "kemarin",
+                                "7_hari",
+                                "30_hari",
+                                "bulan_ini",
+                                "kustom"
+                            ],
+                            "default": "hari_ini"
+                        }
+                    },
+                    {
+                        "name": "dari",
+                        "in": "query",
+                        "description": "Wajib untuk rentang kustom",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "sampai",
+                        "in": "query",
+                        "description": "Wajib untuk rentang kustom, paling lambat hari ini, maksimal 90 hari dari tanggal dari",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-07"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data beranda",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Beranda berhasil diambil."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "nama_toko": {
+                                                    "type": "string",
+                                                    "example": "Toko Berkah Sari"
+                                                },
+                                                "rentang": {
+                                                    "type": "string",
+                                                    "example": "hari_ini"
+                                                },
+                                                "label": {
+                                                    "type": "string",
+                                                    "example": "Hari ini"
+                                                },
+                                                "dari": {
+                                                    "type": "string",
+                                                    "format": "date"
+                                                },
+                                                "sampai": {
+                                                    "type": "string",
+                                                    "format": "date"
+                                                },
+                                                "jumlah_hari": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "omzet": {
+                                                    "type": "number",
+                                                    "example": 540000
+                                                },
+                                                "jumlah_transaksi": {
+                                                    "type": "integer",
+                                                    "example": 12
+                                                },
+                                                "item_terjual": {
+                                                    "type": "number",
+                                                    "example": 63
+                                                },
+                                                "rata_rata_transaksi": {
+                                                    "type": "number",
+                                                    "example": 45000
+                                                },
+                                                "rata_rata_harian": {
+                                                    "type": "number",
+                                                    "example": 540000
+                                                },
+                                                "laba": {
+                                                    "type": "number",
+                                                    "description": "Hanya pemilik",
+                                                    "example": 98000
+                                                },
+                                                "pembanding": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "label": {
+                                                            "type": "string",
+                                                            "example": "kemarin di jam yang sama"
+                                                        },
+                                                        "omzet": {
+                                                            "type": "number",
+                                                            "example": 480000
+                                                        },
+                                                        "persen": {
+                                                            "type": "integer",
+                                                            "nullable": true,
+                                                            "example": 13
+                                                        }
+                                                    }
+                                                },
+                                                "grafik": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "per": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "jam",
+                                                                "hari"
+                                                            ]
+                                                        },
+                                                        "titik": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "mulai": {
+                                                                        "type": "string",
+                                                                        "format": "date-time"
+                                                                    },
+                                                                    "omzet": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "jumlah_transaksi": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "per_metode": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "metode": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "tunai",
+                                                                    "transfer",
+                                                                    "qris"
+                                                                ]
+                                                            },
+                                                            "total": {
+                                                                "type": "number"
+                                                            },
+                                                            "jumlah": {
+                                                                "type": "integer"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "terlaris": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "nama_produk": {
+                                                                "type": "string"
+                                                            },
+                                                            "satuan": {
+                                                                "type": "string"
+                                                            },
+                                                            "qty": {
+                                                                "type": "number"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "per_kasir": {
+                                                    "type": "array",
+                                                    "description": "Hanya pemilik",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id_pengguna": {
+                                                                "type": "integer"
+                                                            },
+                                                            "nama": {
+                                                                "type": "string"
+                                                            },
+                                                            "total": {
+                                                                "type": "number"
+                                                            },
+                                                            "jumlah": {
+                                                                "type": "integer"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "transaksi_terbaru": {
+                                                    "type": "array",
+                                                    "description": "4 transaksi terbaru di rentang ini, bentuknya sama dengan baris Riwayat",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "jumlah_stok_menipis": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                },
+                                                "stok_menipis": {
+                                                    "type": "array",
+                                                    "description": "Hanya pemilik",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Produk"
+                                                    }
+                                                },
+                                                "segera_kedaluwarsa": {
+                                                    "type": "array",
+                                                    "description": "Hanya pemilik: kedaluwarsa dalam 30 hari (termasuk yang sudah lewat)",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Produk"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/produk/{id_produk}/foto": {
             "post": {
                 "tags": [

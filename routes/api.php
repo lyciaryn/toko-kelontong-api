@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AturanTokoController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BerandaController;
 use App\Http\Controllers\Api\FotoProdukController;
 use App\Http\Controllers\Api\ImporProdukController;
 use App\Http\Controllers\Api\JamOperasionalController;
@@ -62,6 +63,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/transaksi', [TransaksiController::class, 'index']);
     Route::post('/transaksi', [TransaksiController::class, 'store']);
     Route::get('/transaksi/{transaksi}', [TransaksiController::class, 'show'])->whereNumber('transaksi');
+
+    // Beranda (pemilik & kasir); kasir hanya menghitung transaksinya sendiri
+    Route::get('/beranda', [BerandaController::class, 'index']);
 
     // Tutup kas harian (pemilik & kasir)
     Route::get('/tutup-kas/hari-ini', [TutupKasController::class, 'hariIni']);
