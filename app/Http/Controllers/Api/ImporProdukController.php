@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\ImporProdukService;
+use App\Services\NotifikasiService;
 use App\Services\TemplateImporService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -59,6 +60,13 @@ class ImporProdukController extends Controller
         $request->validate(['file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120']]);
 
         $hasil = $layanan->impor($request->file('file')->getRealPath());
+
+        if ($hasil['gagal'] > 0) {
+            $nama = $request->file('file')->getClientOriginalName();
+            app(NotifikasiService::class)->kirim('impor', "Impor {$nama}: {$hasil['gagal']} baris gagal",
+                "{$hasil['berhasil']} produk masuk katalog. Baris gagal: ".collect($hasil['baris_gagal'])->pluck('baris')->implode(', ').'.',
+                'pemilik');
+        }
 
         return response()->json([
             'message' => "Impor selesai: {$hasil['berhasil']} baris berhasil, {$hasil['gagal']} gagal.",

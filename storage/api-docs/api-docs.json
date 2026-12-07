@@ -5565,7 +5565,13 @@
                             "stok_menipis",
                             "kedaluwarsa",
                             "transaksi_besar",
-                            "tutup_kas"
+                            "tutup_kas",
+                            "jam_operasional",
+                            "pembayaran",
+                            "keamanan",
+                            "akun_kasir",
+                            "impor",
+                            "perubahan_harga"
                         ],
                         "example": "stok_habis"
                     },
@@ -5664,6 +5670,31 @@
                     "tutup_kas": {
                         "type": "boolean",
                         "example": false
+                    },
+                    "keamanan": {
+                        "type": "boolean",
+                        "description": "Pemilik: 3 kali gagal masuk atau akun terkunci",
+                        "example": true
+                    },
+                    "akun_kasir": {
+                        "type": "boolean",
+                        "description": "Pemilik: akun kasir dibuat, diaktifkan, atau dinonaktifkan",
+                        "example": true
+                    },
+                    "impor": {
+                        "type": "boolean",
+                        "description": "Pemilik: impor produk dengan baris gagal",
+                        "example": true
+                    },
+                    "perubahan_harga": {
+                        "type": "boolean",
+                        "description": "Kasir: harga jual produk diubah",
+                        "example": true
+                    },
+                    "pembayaran": {
+                        "type": "boolean",
+                        "description": "Kasir: metode bayar atau QRIS diubah",
+                        "example": true
                     }
                 }
             },
