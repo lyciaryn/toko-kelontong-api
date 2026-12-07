@@ -62,6 +62,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Notifikasi (pop-up setelah transaksi)
     Route::get('/notifikasi', [NotifikasiController::class, 'index']);
+    Route::patch('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua']);
     Route::patch('/notifikasi/{idNotifikasi}/baca', [NotifikasiController::class, 'baca'])->whereNumber('idNotifikasi');
 });
 

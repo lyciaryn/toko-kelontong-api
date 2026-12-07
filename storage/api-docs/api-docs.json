@@ -2662,6 +2662,50 @@
                 ]
             }
         },
+        "/api/notifikasi/baca-semua": {
+            "patch": {
+                "tags": [
+                    "Notifikasi"
+                ],
+                "summary": "Tandai semua notifikasi sudah dibaca",
+                "description": "Untuk tombol \"Tandai semua dibaca\" di layar Notifikasi. Hanya notifikasi milik pengguna yang login.",
+                "operationId": "bacaSemuaNotifikasi",
+                "responses": {
+                    "200": {
+                        "description": "Semua sudah dibaca",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "3 notifikasi ditandai dibaca."
+                                        },
+                                        "jumlah_ditandai": {
+                                            "type": "integer",
+                                            "example": 3
+                                        },
+                                        "jumlah_belum_dibaca": {
+                                            "type": "integer",
+                                            "example": 0
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/produk": {
             "get": {
                 "tags": [
