@@ -4415,6 +4415,186 @@
                     }
                 ]
             }
+        },
+        "/api/tutup-kas/hari-ini": {
+            "get": {
+                "tags": [
+                    "Tutup Kas"
+                ],
+                "summary": "Data untuk layar tutup kas hari ini",
+                "description": "Penjualan hari ini per metode bayar, modal awal yang disarankan (dari tutup kas terakhir, atau modal awal bawaan toko), daftar pecahan, dan hasil tutup kas hari ini kalau sudah ditutup (null kalau belum).",
+                "operationId": "tutupKasHariIni",
+                "responses": {
+                    "200": {
+                        "description": "Ringkasan hari ini",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TutupKasHariIni"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/tutup-kas": {
+            "post": {
+                "tags": [
+                    "Tutup Kas"
+                ],
+                "summary": "Simpan (atau hitung ulang) tutup kas hari ini",
+                "description": "Server menghitung sendiri penjualan tunai/QRIS/transfer hari ini. seharusnya = modal_awal + penjualan tunai; selisih = uang fisik − seharusnya. Uang wajib dihitung (kecuali seharusnya Rp0) dan catatan wajib diisi kalau ada selisih. Kalau hari ini sudah ditutup, hasil lama ditimpa (200). Selisih dari kasir dikirim sebagai notifikasi tutup_kas ke pemilik.",
+                "operationId": "simpanTutupKas",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TutupKasInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Tutup kas tersimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Tutup kas tersimpan dengan selisih lebih Rp6.000."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TutupKas"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Hitung ulang: tutup kas hari ini diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Tutup kas diperbarui. Uang di laci pas."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TutupKas"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "description": "Input tidak valid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Ada selisih Rp6.000. Tulis penyebabnya."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "catatan": [
+                                                    "Ada selisih Rp6.000. Tulis penyebabnya."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "get": {
+                "tags": [
+                    "Tutup Kas"
+                ],
+                "summary": "Riwayat tutup kas hari-hari sebelumnya",
+                "description": "Tutup kas sebelum hari ini, terbaru di atas. Pemilik melihat semua; kasir hanya yang ia tutup sendiri. Tutup kas hari ini ada di /api/tutup-kas/hari-ini.",
+                "operationId": "riwayatTutupKas",
+                "parameters": [
+                    {
+                        "name": "hari",
+                        "in": "query",
+                        "description": "Berapa hari ke belakang",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 31,
+                            "default": 7
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Riwayat tutup kas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TutupKas"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -5631,6 +5811,261 @@
                     "nama_supplier": "Toko Tri Wijaya"
                 }
             },
+            "PenjualanHarian": {
+                "type": "object",
+                "description": "Penjualan selesai per metode bayar",
+                "properties": {
+                    "tunai": {
+                        "type": "number",
+                        "example": 0
+                    },
+                    "qris": {
+                        "type": "number",
+                        "example": 42000
+                    },
+                    "transfer": {
+                        "type": "number",
+                        "example": 15000
+                    },
+                    "total": {
+                        "type": "number",
+                        "example": 57000
+                    }
+                }
+            },
+            "TutupKas": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_tutup_kas": {
+                        "type": "integer",
+                        "example": 31
+                    },
+                    "tanggal": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-07"
+                    },
+                    "modal_awal": {
+                        "type": "number",
+                        "example": 250000
+                    },
+                    "rincian_pecahan": {
+                        "type": "array",
+                        "description": "Hanya pecahan yang ada isinya, besar ke kecil",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "pecahan": {
+                                    "type": "integer",
+                                    "example": 100000
+                                },
+                                "jumlah": {
+                                    "type": "integer",
+                                    "example": 2
+                                },
+                                "subtotal": {
+                                    "type": "integer",
+                                    "example": 200000
+                                }
+                            }
+                        }
+                    },
+                    "kas_dihitung": {
+                        "type": "number",
+                        "description": "Uang fisik di laci",
+                        "example": 256000
+                    },
+                    "penjualan": {
+                        "description": "Penjualan saat kas ditutup",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PenjualanHarian"
+                            }
+                        ]
+                    },
+                    "jumlah_transaksi": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "kas_seharusnya": {
+                        "type": "number",
+                        "description": "modal_awal + penjualan tunai",
+                        "example": 250000
+                    },
+                    "selisih": {
+                        "type": "number",
+                        "description": "kas_dihitung − kas_seharusnya; minus berarti kurang",
+                        "example": 6000
+                    },
+                    "kas_bersih": {
+                        "type": "number",
+                        "description": "kas_dihitung − modal_awal",
+                        "example": 6000
+                    },
+                    "omzet": {
+                        "type": "number",
+                        "description": "kas_bersih + QRIS + transfer",
+                        "example": 63000
+                    },
+                    "catatan": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Pembeli tidak mau kembalian"
+                    },
+                    "ditutup_pada": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ditutup_oleh": {
+                        "type": "object",
+                        "properties": {
+                            "id_pengguna": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "Dimas Prasetyo"
+                            }
+                        }
+                    }
+                }
+            },
+            "TutupKasHariIni": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "tanggal": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-07"
+                    },
+                    "penjualan": {
+                        "type": "object",
+                        "properties": {
+                            "tunai": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "qris": {
+                                "type": "number",
+                                "example": 42000
+                            },
+                            "transfer": {
+                                "type": "number",
+                                "example": 15000
+                            },
+                            "total": {
+                                "type": "number",
+                                "example": 57000
+                            },
+                            "jumlah_transaksi": {
+                                "type": "integer",
+                                "example": 3
+                            }
+                        }
+                    },
+                    "modal_awal_saran": {
+                        "type": "number",
+                        "description": "Modal awal tutup kas terakhir, atau modal awal bawaan toko",
+                        "example": 250000
+                    },
+                    "pecahan": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "example": [
+                            100000,
+                            50000,
+                            20000,
+                            10000,
+                            5000,
+                            2000,
+                            1000,
+                            500
+                        ]
+                    },
+                    "tutup_kas": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TutupKas"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ],
+                        "description": "null kalau hari ini belum ditutup"
+                    }
+                }
+            },
+            "TutupKasInput": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "modal_awal": {
+                        "type": "integer",
+                        "description": "Uang kembalian di laci saat toko buka, boleh 0",
+                        "example": 250000
+                    },
+                    "rincian_pecahan": {
+                        "type": "array",
+                        "description": "Pecahan 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500; masing-masing paling banyak sekali",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "pecahan": {
+                                    "type": "integer",
+                                    "example": 100000
+                                },
+                                "jumlah": {
+                                    "type": "integer",
+                                    "description": "Lembar atau keping",
+                                    "example": 2
+                                }
+                            },
+                            "required": [
+                                "pecahan",
+                                "jumlah"
+                            ]
+                        }
+                    },
+                    "catatan": {
+                        "type": "string",
+                        "description": "Wajib kalau ada selisih",
+                        "nullable": true,
+                        "maxLength": 120,
+                        "example": "Pembeli tidak mau kembalian"
+                    }
+                },
+                "required": [
+                    "modal_awal",
+                    "rincian_pecahan"
+                ],
+                "example": {
+                    "modal_awal": 250000,
+                    "rincian_pecahan": [
+                        {
+                            "pecahan": 100000,
+                            "jumlah": 2
+                        },
+                        {
+                            "pecahan": 50000,
+                            "jumlah": 1
+                        },
+                        {
+                            "pecahan": 2000,
+                            "jumlah": 3
+                        }
+                    ],
+                    "catatan": "Pembeli tidak mau kembalian"
+                }
+            },
             "AkunQris": {
                 "type": "object",
                 "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
@@ -5887,6 +6322,10 @@
         {
             "name": "Stok Masuk",
             "description": "Khusus pemilik: isi stok per satuan atau per kemasan (dus, renteng) dan riwayatnya"
+        },
+        {
+            "name": "Tutup Kas",
+            "description": "Pemilik & kasir: cocokkan uang di laci dengan penjualan tunai di akhir hari, beserta riwayatnya"
         },
         {
             "name": "Laporan",

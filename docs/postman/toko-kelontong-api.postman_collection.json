@@ -8141,6 +8141,439 @@
             ]
         },
         {
+            "name": "Tutup Kas",
+            "description": "Pemilik & kasir: cocokkan uang di laci dengan penjualan tunai di akhir hari, beserta riwayatnya",
+            "item": [
+                {
+                    "name": "Data untuk layar tutup kas hari ini",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/tutup-kas/hari-ini",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "tutup-kas",
+                                "hari-ini"
+                            ]
+                        },
+                        "description": "Penjualan hari ini per metode bayar, modal awal yang disarankan (dari tutup kas terakhir, atau modal awal bawaan toko), daftar pecahan, dan hasil tutup kas hari ini kalau sudah ditutup (null kalau belum)."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Ringkasan hari ini",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas/hari-ini",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas",
+                                        "hari-ini"
+                                    ]
+                                }
+                            },
+                            "status": "Ringkasan hari ini",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"tanggal\": \"2026-12-07\",\n        \"penjualan\": {\n            \"tunai\": 0,\n            \"qris\": 42000,\n            \"transfer\": 15000,\n            \"total\": 57000,\n            \"jumlah_transaksi\": 3\n        },\n        \"modal_awal_saran\": 250000,\n        \"pecahan\": [\n            100000,\n            50000,\n            20000,\n            10000,\n            5000,\n            2000,\n            1000,\n            500\n        ],\n        \"tutup_kas\": null\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas/hari-ini",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas",
+                                        "hari-ini"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Simpan (atau hitung ulang) tutup kas hari ini",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/tutup-kas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "tutup-kas"
+                            ]
+                        },
+                        "description": "Server menghitung sendiri penjualan tunai/QRIS/transfer hari ini. seharusnya = modal_awal + penjualan tunai; selisih = uang fisik − seharusnya. Uang wajib dihitung (kecuali seharusnya Rp0) dan catatan wajib diisi kalau ada selisih. Kalau hari ini sudah ditutup, hasil lama ditimpa (200). Selisih dari kasir dikirim sebagai notifikasi tutup_kas ke pemilik.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"modal_awal\": 250000,\n    \"rincian_pecahan\": [\n        {\n            \"pecahan\": 100000,\n            \"jumlah\": 2\n        },\n        {\n            \"pecahan\": 50000,\n            \"jumlah\": 1\n        },\n        {\n            \"pecahan\": 2000,\n            \"jumlah\": 3\n        }\n    ],\n    \"catatan\": \"Pembeli tidak mau kembalian\"\n}\n",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 · Tutup kas tersimpan",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas"
+                                    ]
+                                }
+                            },
+                            "status": "Tutup kas tersimpan",
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Tutup kas tersimpan dengan selisih lebih Rp6.000.\",\n    \"data\": {\n        \"id_tutup_kas\": 31,\n        \"tanggal\": \"2026-12-07\",\n        \"modal_awal\": 250000,\n        \"rincian_pecahan\": [\n            {\n                \"pecahan\": 100000,\n                \"jumlah\": 2,\n                \"subtotal\": 200000\n            }\n        ],\n        \"kas_dihitung\": 256000,\n        \"penjualan\": [],\n        \"jumlah_transaksi\": 3,\n        \"kas_seharusnya\": 250000,\n        \"selisih\": 6000,\n        \"kas_bersih\": 6000,\n        \"omzet\": 63000,\n        \"catatan\": \"Pembeli tidak mau kembalian\",\n        \"ditutup_pada\": \"2026-12-05T09:15:00+07:00\",\n        \"ditutup_oleh\": {\n            \"id_pengguna\": 2,\n            \"nama\": \"Dimas Prasetyo\"\n        }\n    }\n}\n"
+                        },
+                        {
+                            "name": "200 · Hitung ulang: tutup kas hari ini diperbarui",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas"
+                                    ]
+                                }
+                            },
+                            "status": "Hitung ulang: tutup kas hari ini diperbarui",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Tutup kas diperbarui. Uang di laci pas.\",\n    \"data\": {\n        \"id_tutup_kas\": 31,\n        \"tanggal\": \"2026-12-07\",\n        \"modal_awal\": 250000,\n        \"rincian_pecahan\": [\n            {\n                \"pecahan\": 100000,\n                \"jumlah\": 2,\n                \"subtotal\": 200000\n            }\n        ],\n        \"kas_dihitung\": 256000,\n        \"penjualan\": [],\n        \"jumlah_transaksi\": 3,\n        \"kas_seharusnya\": 250000,\n        \"selisih\": 6000,\n        \"kas_bersih\": 6000,\n        \"omzet\": 63000,\n        \"catatan\": \"Pembeli tidak mau kembalian\",\n        \"ditutup_pada\": \"2026-12-05T09:15:00+07:00\",\n        \"ditutup_oleh\": {\n            \"id_pengguna\": 2,\n            \"nama\": \"Dimas Prasetyo\"\n        }\n    }\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas"
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Input tidak valid",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas"
+                                    ]
+                                }
+                            },
+                            "status": "Input tidak valid",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Ada selisih Rp6.000. Tulis penyebabnya.\",\n    \"errors\": {\n        \"catatan\": [\n            \"Ada selisih Rp6.000. Tulis penyebabnya.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                },
+                {
+                    "name": "Riwayat tutup kas hari-hari sebelumnya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/tutup-kas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "tutup-kas"
+                            ],
+                            "query": [
+                                {
+                                    "key": "hari",
+                                    "value": "7",
+                                    "description": "Berapa hari ke belakang",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "Tutup kas sebelum hari ini, terbaru di atas. Pemilik melihat semua; kasir hanya yang ia tutup sendiri. Tutup kas hari ini ada di /api/tutup-kas/hari-ini."
+                    },
+                    "response": [
+                        {
+                            "name": "200 · Riwayat tutup kas",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "hari",
+                                            "value": "7",
+                                            "description": "Berapa hari ke belakang",
+                                            "disabled": true
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Riwayat tutup kas",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": [\n        {\n            \"id_tutup_kas\": 31,\n            \"tanggal\": \"2026-12-07\",\n            \"modal_awal\": 250000,\n            \"rincian_pecahan\": [\n                {\n                    \"pecahan\": 100000,\n                    \"jumlah\": 2,\n                    \"subtotal\": 200000\n                }\n            ],\n            \"kas_dihitung\": 256000,\n            \"penjualan\": [],\n            \"jumlah_transaksi\": 3,\n            \"kas_seharusnya\": 250000,\n            \"selisih\": 6000,\n            \"kas_bersih\": 6000,\n            \"omzet\": 63000,\n            \"catatan\": \"Pembeli tidak mau kembalian\",\n            \"ditutup_pada\": \"2026-12-05T09:15:00+07:00\",\n            \"ditutup_oleh\": {\n                \"id_pengguna\": 2,\n                \"nama\": \"Dimas Prasetyo\"\n            }\n        }\n    ]\n}\n"
+                        },
+                        {
+                            "name": "401 · Belum login atau token tidak valid",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "hari",
+                                            "value": "7",
+                                            "description": "Berapa hari ke belakang",
+                                            "disabled": true
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Belum login atau token tidak valid",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Sesi berakhir. Silakan login kembali.\"\n}\n"
+                        },
+                        {
+                            "name": "422 · Input tidak valid atau ditolak aturan bisnis",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tutup-kas",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tutup-kas"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "hari",
+                                            "value": "7",
+                                            "description": "Berapa hari ke belakang",
+                                            "disabled": true
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Input tidak valid atau ditolak aturan bisnis",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang.\",\n    \"errors\": {\n        \"qty\": [\n            \"Stok Gula Pasir tidak cukup. Tersisa 4 kg dan semuanya sudah di keranjang.\"\n        ]\n    }\n}\n"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Laporan",
             "description": "Khusus pemilik: beranda (dashboard), ringkasan penjualan, dan ekspor laporan",
             "item": [

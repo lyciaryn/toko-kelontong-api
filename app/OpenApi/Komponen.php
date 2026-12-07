@@ -390,6 +390,82 @@ use OpenApi\Attributes as OA;
     ],
 )]
 #[OA\Schema(
+    schema: 'PenjualanHarian',
+    description: 'Penjualan selesai per metode bayar',
+    properties: [
+        new OA\Property(property: 'tunai', type: 'number', example: 0),
+        new OA\Property(property: 'qris', type: 'number', example: 42000),
+        new OA\Property(property: 'transfer', type: 'number', example: 15000),
+        new OA\Property(property: 'total', type: 'number', example: 57000),
+    ],
+)]
+#[OA\Schema(
+    schema: 'TutupKas',
+    properties: [
+        new OA\Property(property: 'id_tutup_kas', type: 'integer', example: 31),
+        new OA\Property(property: 'tanggal', type: 'string', format: 'date', example: '2026-12-07'),
+        new OA\Property(property: 'modal_awal', type: 'number', example: 250000),
+        new OA\Property(property: 'rincian_pecahan', type: 'array', description: 'Hanya pecahan yang ada isinya, besar ke kecil', items: new OA\Items(properties: [
+            new OA\Property(property: 'pecahan', type: 'integer', example: 100000),
+            new OA\Property(property: 'jumlah', type: 'integer', example: 2),
+            new OA\Property(property: 'subtotal', type: 'integer', example: 200000),
+        ])),
+        new OA\Property(property: 'kas_dihitung', type: 'number', example: 256000, description: 'Uang fisik di laci'),
+        new OA\Property(property: 'penjualan', allOf: [new OA\Schema(ref: '#/components/schemas/PenjualanHarian')], description: 'Penjualan saat kas ditutup'),
+        new OA\Property(property: 'jumlah_transaksi', type: 'integer', example: 3),
+        new OA\Property(property: 'kas_seharusnya', type: 'number', example: 250000, description: 'modal_awal + penjualan tunai'),
+        new OA\Property(property: 'selisih', type: 'number', example: 6000, description: 'kas_dihitung − kas_seharusnya; minus berarti kurang'),
+        new OA\Property(property: 'kas_bersih', type: 'number', example: 6000, description: 'kas_dihitung − modal_awal'),
+        new OA\Property(property: 'omzet', type: 'number', example: 63000, description: 'kas_bersih + QRIS + transfer'),
+        new OA\Property(property: 'catatan', type: 'string', nullable: true, example: 'Pembeli tidak mau kembalian'),
+        new OA\Property(property: 'ditutup_pada', type: 'string', format: 'date-time'),
+        new OA\Property(property: 'ditutup_oleh', type: 'object', properties: [
+            new OA\Property(property: 'id_pengguna', type: 'integer', example: 2),
+            new OA\Property(property: 'nama', type: 'string', example: 'Dimas Prasetyo'),
+        ]),
+    ],
+)]
+#[OA\Schema(
+    schema: 'TutupKasHariIni',
+    properties: [
+        new OA\Property(property: 'tanggal', type: 'string', format: 'date', example: '2026-12-07'),
+        new OA\Property(property: 'penjualan', type: 'object', properties: [
+            new OA\Property(property: 'tunai', type: 'number', example: 0),
+            new OA\Property(property: 'qris', type: 'number', example: 42000),
+            new OA\Property(property: 'transfer', type: 'number', example: 15000),
+            new OA\Property(property: 'total', type: 'number', example: 57000),
+            new OA\Property(property: 'jumlah_transaksi', type: 'integer', example: 3),
+        ]),
+        new OA\Property(property: 'modal_awal_saran', type: 'number', example: 250000, description: 'Modal awal tutup kas terakhir, atau modal awal bawaan toko'),
+        new OA\Property(property: 'pecahan', type: 'array', items: new OA\Items(type: 'integer'), example: [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500]),
+        new OA\Property(property: 'tutup_kas', ref: '#/components/schemas/TutupKas', nullable: true, description: 'null kalau hari ini belum ditutup'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'TutupKasInput',
+    required: ['modal_awal', 'rincian_pecahan'],
+    example: [
+        'modal_awal' => 250000,
+        'rincian_pecahan' => [
+            ['pecahan' => 100000, 'jumlah' => 2],
+            ['pecahan' => 50000, 'jumlah' => 1],
+            ['pecahan' => 2000, 'jumlah' => 3],
+        ],
+        'catatan' => 'Pembeli tidak mau kembalian',
+    ],
+    properties: [
+        new OA\Property(property: 'modal_awal', type: 'integer', example: 250000, description: 'Uang kembalian di laci saat toko buka, boleh 0'),
+        new OA\Property(property: 'rincian_pecahan', type: 'array', description: 'Pecahan 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500; masing-masing paling banyak sekali', items: new OA\Items(
+            required: ['pecahan', 'jumlah'],
+            properties: [
+                new OA\Property(property: 'pecahan', type: 'integer', example: 100000),
+                new OA\Property(property: 'jumlah', type: 'integer', example: 2, description: 'Lembar atau keping'),
+            ],
+        )),
+        new OA\Property(property: 'catatan', type: 'string', nullable: true, maxLength: 120, example: 'Pembeli tidak mau kembalian', description: 'Wajib kalau ada selisih'),
+    ],
+)]
+#[OA\Schema(
     schema: 'AkunQris',
     properties: [
         new OA\Property(property: 'id_qris', type: 'integer', example: 1),
