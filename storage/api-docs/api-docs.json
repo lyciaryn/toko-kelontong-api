@@ -3779,6 +3779,189 @@
                 ]
             }
         },
+        "/api/produk/{id_produk}/stok-masuk": {
+            "get": {
+                "tags": [
+                    "Stok Masuk"
+                ],
+                "summary": "Riwayat isi stok satu produk (pemilik)",
+                "description": "Terbaru di atas. Dipakai di form produk (\"Riwayat isi stok\") dan untuk mengisi awal form isi stok dengan kemasan, isi, harga, dan tempat beli terakhir.",
+                "operationId": "riwayatStokMasuk",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 50,
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Riwayat isi stok (berhalaman)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StokMasuk"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Stok Masuk"
+                ],
+                "summary": "Isi stok produk (pemilik)",
+                "description": "cara=satuan: kirim qty_masuk. cara=kemasan: kirim id_satuan_kemasan, jumlah_kemasan, isi_per_kemasan, dan boleh harga_per_kemasan; qty_masuk dihitung jumlah × isi dan harga beli per satuan = harga kemasan ÷ isi (dibulatkan ke rupiah). Kalau perbarui_harga_beli true dan hasilnya berbeda, harga beli produk ikut diganti. Tanpa harga kemasan, harga beli satuan dicatat sama dengan harga beli produk saat ini.",
+                "operationId": "isiStok",
+                "parameters": [
+                    {
+                        "name": "id_produk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StokMasukInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Stok bertambah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Stok Air Mineral 600 ml bertambah 48 pcs."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "stok_masuk": {
+                                                    "$ref": "#/components/schemas/StokMasuk"
+                                                },
+                                                "produk": {
+                                                    "$ref": "#/components/schemas/Produk"
+                                                },
+                                                "harga_beli_diperbarui": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TidakDitemukan"
+                    },
+                    "422": {
+                        "description": "Input tidak valid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Satuan Pcs tidak boleh desimal."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "isi_per_kemasan": [
+                                                    "Satuan Pcs tidak boleh desimal."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/toko/status": {
             "get": {
                 "tags": [
@@ -5298,6 +5481,156 @@
                     "jadwal"
                 ]
             },
+            "StokMasuk": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_stok_masuk": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "waktu": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-07T09:15:00+07:00"
+                    },
+                    "cara": {
+                        "type": "string",
+                        "enum": [
+                            "satuan",
+                            "kemasan"
+                        ],
+                        "example": "kemasan"
+                    },
+                    "qty_masuk": {
+                        "type": "number",
+                        "description": "Dalam satuan produk",
+                        "example": 48
+                    },
+                    "harga_beli_satuan": {
+                        "type": "number",
+                        "example": 2625
+                    },
+                    "total_belanja": {
+                        "type": "number",
+                        "description": "Harga kemasan × jumlah kemasan, atau qty × harga beli satuan",
+                        "example": 126000
+                    },
+                    "kemasan": {
+                        "type": "object",
+                        "description": "null kalau diisi per satuan",
+                        "nullable": true,
+                        "properties": {
+                            "id_satuan": {
+                                "type": "integer",
+                                "example": 7
+                            },
+                            "nama_satuan": {
+                                "type": "string",
+                                "example": "Dus"
+                            },
+                            "singkatan": {
+                                "type": "string",
+                                "example": "dus"
+                            },
+                            "jumlah": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "isi": {
+                                "type": "number",
+                                "example": 24
+                            },
+                            "harga": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 63000
+                            }
+                        }
+                    },
+                    "nama_supplier": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Toko Tri Wijaya"
+                    },
+                    "dicatat_oleh": {
+                        "type": "object",
+                        "properties": {
+                            "id_pengguna": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "Wahyudi"
+                            }
+                        }
+                    }
+                }
+            },
+            "StokMasukInput": {
+                "type": "object",
+                "description": "Per satuan cukup {\"cara\": \"satuan\", \"qty_masuk\": 10}. Contoh di bawah untuk per kemasan.",
+                "properties": {
+                    "cara": {
+                        "type": "string",
+                        "enum": [
+                            "satuan",
+                            "kemasan"
+                        ],
+                        "example": "kemasan"
+                    },
+                    "qty_masuk": {
+                        "type": "number",
+                        "description": "Wajib kalau cara=satuan. Desimal hanya untuk satuan boleh_desimal",
+                        "example": 10
+                    },
+                    "id_satuan_kemasan": {
+                        "type": "integer",
+                        "description": "Wajib kalau cara=kemasan. Satuan bukan desimal dan bukan satuan produk itu sendiri",
+                        "example": 7
+                    },
+                    "jumlah_kemasan": {
+                        "type": "integer",
+                        "description": "Wajib kalau cara=kemasan",
+                        "example": 2
+                    },
+                    "isi_per_kemasan": {
+                        "type": "number",
+                        "description": "Wajib kalau cara=kemasan",
+                        "example": 24
+                    },
+                    "harga_per_kemasan": {
+                        "type": "number",
+                        "description": "Opsional, untuk menghitung harga beli per satuan",
+                        "nullable": true,
+                        "example": 63000
+                    },
+                    "perbarui_harga_beli": {
+                        "type": "boolean",
+                        "description": "Ganti harga beli produk dengan harga kemasan ÷ isi",
+                        "example": true
+                    },
+                    "nama_supplier": {
+                        "type": "string",
+                        "description": "Tempat beli, teks bebas",
+                        "nullable": true,
+                        "example": "Toko Tri Wijaya"
+                    }
+                },
+                "required": [
+                    "cara"
+                ],
+                "example": {
+                    "cara": "kemasan",
+                    "id_satuan_kemasan": 7,
+                    "jumlah_kemasan": 2,
+                    "isi_per_kemasan": 24,
+                    "harga_per_kemasan": 63000,
+                    "perbarui_harga_beli": true,
+                    "nama_supplier": "Toko Tri Wijaya"
+                }
+            },
             "AkunQris": {
                 "type": "object",
                 "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
@@ -5550,6 +5883,10 @@
         {
             "name": "Kelola Kasir",
             "description": "Khusus pemilik: tambah, ubah, nonaktifkan, reset password, dan hapus akun kasir"
+        },
+        {
+            "name": "Stok Masuk",
+            "description": "Khusus pemilik: isi stok per satuan atau per kemasan (dus, renteng) dan riwayatnya"
         },
         {
             "name": "Laporan",

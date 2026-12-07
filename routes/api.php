@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ProdukController;
 use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\ProfilTokoController;
 use App\Http\Controllers\Api\SatuanController;
+use App\Http\Controllers\Api\StokMasukController;
 use App\Http\Controllers\Api\TokoController;
 use App\Http\Controllers\Api\TransaksiController;
 use Illuminate\Support\Facades\Route;
@@ -80,6 +81,10 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])->whereNumber('produk');
     Route::post('/produk/{produk}/foto', [FotoProdukController::class, 'store'])->whereNumber('produk');
     Route::delete('/produk/{produk}/foto', [FotoProdukController::class, 'destroy'])->whereNumber('produk');
+
+    // Isi stok per satuan atau per kemasan, beserta riwayatnya
+    Route::get('/produk/{produk}/stok-masuk', [StokMasukController::class, 'index'])->whereNumber('produk');
+    Route::post('/produk/{produk}/stok-masuk', [StokMasukController::class, 'store'])->whereNumber('produk');
 
     Route::post('/kategori', [KategoriController::class, 'store']);
     Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->whereNumber('kategori');

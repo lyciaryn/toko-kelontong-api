@@ -32,6 +32,7 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Transaksi', description: 'Langkah 3: bayar, simpan, dan struk')]
 #[OA\Tag(name: 'Notifikasi', description: 'Pop-up stok habis/menipis dan transaksi besar')]
 #[OA\Tag(name: 'Kelola Kasir', description: 'Khusus pemilik: tambah, ubah, nonaktifkan, reset password, dan hapus akun kasir')]
+#[OA\Tag(name: 'Stok Masuk', description: 'Khusus pemilik: isi stok per satuan atau per kemasan (dus, renteng) dan riwayatnya')]
 #[OA\Tag(name: 'Laporan', description: 'Khusus pemilik: beranda (dashboard), ringkasan penjualan, dan ekspor laporan')]
 #[OA\Tag(name: 'Pengaturan Toko', description: 'Profil toko (nama, alamat, WhatsApp, logo). Semua akun boleh melihat, hanya pemilik yang boleh mengubah')]
 #[OA\Tag(name: 'Metode Pembayaran', description: 'Khusus pemilik: nyalakan/matikan tunai, transfer, QRIS, dan kelola gambar QRIS. Kasir membaca hasilnya lewat GET /api/pembayaran/metode')]
