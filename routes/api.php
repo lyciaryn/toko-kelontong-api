@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\SatuanController;
 use App\Http\Controllers\Api\StokMasukController;
 use App\Http\Controllers\Api\TokoController;
 use App\Http\Controllers\Api\TransaksiController;
+use App\Http\Controllers\Api\TutupKasController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -60,6 +61,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/transaksi', [TransaksiController::class, 'index']);
     Route::post('/transaksi', [TransaksiController::class, 'store']);
     Route::get('/transaksi/{transaksi}', [TransaksiController::class, 'show'])->whereNumber('transaksi');
+
+    // Tutup kas harian (pemilik & kasir)
+    Route::get('/tutup-kas/hari-ini', [TutupKasController::class, 'hariIni']);
+    Route::get('/tutup-kas', [TutupKasController::class, 'index']);
+    Route::post('/tutup-kas', [TutupKasController::class, 'store']);
 
     // Notifikasi (pop-up setelah transaksi)
     Route::get('/notifikasi', [NotifikasiController::class, 'index']);
