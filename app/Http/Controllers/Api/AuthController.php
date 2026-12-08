@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
+use App\Models\PengaturanToko;
 use App\Models\Pengguna;
 use App\Services\NotifikasiService;
 use Illuminate\Http\JsonResponse;
@@ -35,6 +36,7 @@ class AuthController extends Controller
                     new OA\Property(property: 'nama', type: 'string', maxLength: 100, example: 'Budi Santoso'),
                     new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 150, example: 'budi@toko.test'),
                     new OA\Property(property: 'no_hp', type: 'string', maxLength: 20, nullable: true, example: '081234567890'),
+                    new OA\Property(property: 'nama_toko', type: 'string', maxLength: 100, nullable: true, example: 'Toko Berkah Sari', description: 'Nama toko baru. Dipakai hanya kalau toko belum ada.'),
                     new OA\Property(property: 'password', type: 'string', format: 'password', minLength: 8, example: 'rahasia123'),
                     new OA\Property(property: 'password_confirmation', type: 'string', format: 'password', example: 'rahasia123'),
                 ],
@@ -65,6 +67,12 @@ class AuthController extends Controller
             'status' => 'aktif',
             'preferensi_notifikasi' => Pengguna::PREF_NOTIF_DEFAULT,
         ]);
+
+        // Satu aplikasi = satu toko. Toko baru dibuat dari registrasi pertama; alamat dan
+        // WhatsApp dilengkapi pemilik nanti di Pengaturan > Profil toko.
+        if (filled($data['nama_toko'] ?? null) && ! PengaturanToko::exists()) {
+            PengaturanToko::create(['nama_toko' => $data['nama_toko'], 'alamat' => '', 'no_whatsapp' => '']);
+        }
 
         $token = $user->createToken('aplikasi-mobile')->plainTextToken;
 

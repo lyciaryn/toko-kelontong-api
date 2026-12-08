@@ -143,6 +143,13 @@
                                         "maxLength": 20,
                                         "example": "081234567890"
                                     },
+                                    "nama_toko": {
+                                        "type": "string",
+                                        "description": "Nama toko baru. Dipakai hanya kalau toko belum ada.",
+                                        "nullable": true,
+                                        "maxLength": 100,
+                                        "example": "Toko Berkah Sari"
+                                    },
                                     "password": {
                                         "type": "string",
                                         "format": "password",
@@ -931,6 +938,15 @@
                                                             "harga_jual": {
                                                                 "type": "number",
                                                                 "example": 78000
+                                                            },
+                                                            "harga_beli": {
+                                                                "type": "number",
+                                                                "example": 1000
+                                                            },
+                                                            "dari_kemasan": {
+                                                                "type": "boolean",
+                                                                "description": "true kalau harga_beli dihitung dari harga_beli_kemasan ÷ isi_kemasan",
+                                                                "example": false
                                                             }
                                                         }
                                                     }
@@ -4542,6 +4558,14 @@
                                                 "jumlah_item": {
                                                     "type": "number",
                                                     "example": 63
+                                                },
+                                                "per_hari": {
+                                                    "type": "object",
+                                                    "description": "Total penjualan per tanggal (Y-m-d) di periode ini",
+                                                    "example": {
+                                                        "2026-12-05": 137000,
+                                                        "2026-12-04": 98000
+                                                    }
                                                 }
                                             }
                                         }

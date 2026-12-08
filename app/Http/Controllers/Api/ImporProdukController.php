@@ -44,6 +44,8 @@ class ImporProdukController extends Controller
                     new OA\Property(property: 'produk_baru', type: 'array', items: new OA\Items(properties: [
                         new OA\Property(property: 'nama_produk', type: 'string', example: 'Beras Pandan Wangi 5 kg'),
                         new OA\Property(property: 'harga_jual', type: 'number', example: 78000),
+                        new OA\Property(property: 'harga_beli', type: 'number', example: 1000),
+                        new OA\Property(property: 'dari_kemasan', type: 'boolean', example: false, description: 'true kalau harga_beli dihitung dari harga_beli_kemasan ÷ isi_kemasan'),
                     ])),
                 ]),
             ])),

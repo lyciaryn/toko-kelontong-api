@@ -54,6 +54,16 @@ class RegisterTest extends TestCase
             ->assertJsonPath('data.email', 'siti@toko.test');
     }
 
+    public function test_register_membuat_toko_baru_kalau_belum_ada(): void
+    {
+        $this->postJson('/api/auth/register', $this->dataValid(['nama_toko' => 'Toko Berkah Sari']))->assertCreated();
+        $this->assertDatabaseHas('pengaturan_toko', ['nama_toko' => 'Toko Berkah Sari']);
+
+        // Registrasi berikutnya tidak mengganti toko yang sudah ada.
+        $this->postJson('/api/auth/register', $this->dataValid(['email' => 'lain@toko.test', 'nama_toko' => 'Toko Lain']))->assertCreated();
+        $this->assertDatabaseMissing('pengaturan_toko', ['nama_toko' => 'Toko Lain']);
+    }
+
     public function test_register_tidak_bisa_memilih_peran_sendiri(): void
     {
         // Penyerang mencoba mendaftar sebagai kasir (atau peran lain) dengan menambah field "peran".

@@ -50,7 +50,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"nama\": \"Budi Santoso\",\n    \"email\": \"budi@toko.test\",\n    \"no_hp\": \"081234567890\",\n    \"password\": \"rahasia123\",\n    \"password_confirmation\": \"rahasia123\"\n}\n",
+                            "raw": "{\n    \"nama\": \"Budi Santoso\",\n    \"email\": \"budi@toko.test\",\n    \"no_hp\": \"081234567890\",\n    \"nama_toko\": \"Toko Berkah Sari\",\n    \"password\": \"rahasia123\",\n    \"password_confirmation\": \"rahasia123\"\n}\n",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -5294,7 +5294,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"message\": \"Riwayat transaksi berhasil diambil.\",\n    \"data\": [\n        {\n            \"id_transaksi\": 42,\n            \"no_transaksi\": \"TRX-261205-003\",\n            \"waktu\": \"2026-12-05T09:15:00+07:00\",\n            \"total\": 45000,\n            \"metode_bayar\": \"tunai\",\n            \"nama_qris\": \"\",\n            \"jumlah_item\": 3,\n            \"kasir\": {\n                \"id_pengguna\": 1,\n                \"nama\": \"\"\n            }\n        }\n    ],\n    \"meta\": {\n        \"current_page\": 1,\n        \"last_page\": 1,\n        \"per_page\": 1,\n        \"total\": 1\n    },\n    \"ringkasan\": {\n        \"jumlah_transaksi\": 12,\n        \"total_penjualan\": 540000,\n        \"jumlah_item\": 63\n    }\n}\n"
+                            "body": "{\n    \"message\": \"Riwayat transaksi berhasil diambil.\",\n    \"data\": [\n        {\n            \"id_transaksi\": 42,\n            \"no_transaksi\": \"TRX-261205-003\",\n            \"waktu\": \"2026-12-05T09:15:00+07:00\",\n            \"total\": 45000,\n            \"metode_bayar\": \"tunai\",\n            \"nama_qris\": \"\",\n            \"jumlah_item\": 3,\n            \"kasir\": {\n                \"id_pengguna\": 1,\n                \"nama\": \"\"\n            }\n        }\n    ],\n    \"meta\": {\n        \"current_page\": 1,\n        \"last_page\": 1,\n        \"per_page\": 1,\n        \"total\": 1\n    },\n    \"ringkasan\": {\n        \"jumlah_transaksi\": 12,\n        \"total_penjualan\": 540000,\n        \"jumlah_item\": 63,\n        \"per_hari\": {\n            \"2026-12-05\": 137000,\n            \"2026-12-04\": 98000\n        }\n    }\n}\n"
                         },
                         {
                             "name": "401 · Belum login atau token tidak valid",
@@ -11818,7 +11818,7 @@
                                     "value": "application/json"
                                 }
                             ],
-                            "body": "{\n    \"message\": \"Impor selesai: 2 baris berhasil, 1 gagal.\",\n    \"data\": {\n        \"berhasil\": 2,\n        \"gagal\": 1,\n        \"baris_gagal\": [\n            {\n                \"baris\": 4,\n                \"nama\": \"Kopi Sachet\",\n                \"alasan\": \"Kategori “Minuman Dingin” tidak ditemukan\"\n            }\n        ],\n        \"produk_baru\": [\n            {\n                \"nama_produk\": \"Beras Pandan Wangi 5 kg\",\n                \"harga_jual\": 78000\n            }\n        ]\n    }\n}\n"
+                            "body": "{\n    \"message\": \"Impor selesai: 2 baris berhasil, 1 gagal.\",\n    \"data\": {\n        \"berhasil\": 2,\n        \"gagal\": 1,\n        \"baris_gagal\": [\n            {\n                \"baris\": 4,\n                \"nama\": \"Kopi Sachet\",\n                \"alasan\": \"Kategori “Minuman Dingin” tidak ditemukan\"\n            }\n        ],\n        \"produk_baru\": [\n            {\n                \"nama_produk\": \"Beras Pandan Wangi 5 kg\",\n                \"harga_jual\": 78000,\n                \"harga_beli\": 1000,\n                \"dari_kemasan\": false\n            }\n        ]\n    }\n}\n"
                         },
                         {
                             "name": "401 · Belum login atau token tidak valid",
