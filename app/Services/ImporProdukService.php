@@ -13,7 +13,10 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class ImporProdukService
 {
-    public const KOLOM = ['nama', 'kategori', 'harga_beli', 'harga_jual', 'stok', 'satuan', 'barcode', 'stok_minimum', 'tgl_kedaluwarsa'];
+    public const KOLOM = [
+        'nama', 'kategori', 'harga_beli', 'harga_jual', 'stok', 'satuan', 'barcode', 'stok_minimum',
+        'harga_beli_kemasan', 'isi_kemasan', 'tgl_kedaluwarsa',
+    ];
 
     private const KOLOM_WAJIB = ['nama_produk', 'kategori', 'harga_beli', 'harga_jual', 'stok', 'satuan'];
 
@@ -41,6 +44,13 @@ class ImporProdukService
         $gagal = [];
 
         foreach ($baris as $nomor => $data) {
+            // Beli per dus/renteng: harga_beli dikosongkan, dihitung dari harga kemasan ÷ isi.
+            $dariKemasan = $data['harga_beli'] === '' && $data['harga_beli_kemasan'] !== ''
+                && $this->angka($data['harga_beli_kemasan']) && $this->angka($data['isi_kemasan']) && (float) $data['isi_kemasan'] > 0;
+            if ($dariKemasan) {
+                $data['harga_beli'] = (string) round((float) $data['harga_beli_kemasan'] / (float) $data['isi_kemasan']);
+            }
+
             $alasan = $this->alasanGagal($data);
             if ($alasan !== null) {
                 $gagal[] = ['baris' => $nomor, 'nama' => $data['nama_produk'], 'alasan' => $alasan];
@@ -64,7 +74,12 @@ class ImporProdukService
             if ($data['barcode'] !== '') {
                 $this->barcodeTerpakai[$data['barcode']] = true;
             }
-            $berhasil[] = ['nama_produk' => $produk->nama_produk, 'harga_jual' => (float) $produk->harga_jual];
+            $berhasil[] = [
+                'nama_produk' => $produk->nama_produk,
+                'harga_jual' => (float) $produk->harga_jual,
+                'harga_beli' => (float) $produk->harga_beli,
+                'dari_kemasan' => $dariKemasan,
+            ];
         }
 
         return [
@@ -84,7 +99,7 @@ class ImporProdukService
             return self::ALIAS[$kunci] ?? $kunci;
         }, array_shift($isi) ?? []);
 
-        $kosong = array_fill_keys([...self::KOLOM_WAJIB, 'barcode', 'stok_minimum', 'tgl_kedaluwarsa'], '');
+        $kosong = array_fill_keys([...self::KOLOM_WAJIB, 'barcode', 'stok_minimum', 'harga_beli_kemasan', 'isi_kemasan', 'tgl_kedaluwarsa'], '');
         $baris = [];
 
         foreach ($isi as $i => $sel) {
@@ -105,6 +120,10 @@ class ImporProdukService
         }
 
         $hilang = array_diff(self::KOLOM_WAJIB, $header);
+        // Kolom harga_beli boleh tidak ada kalau harga beli diisi per kemasan.
+        if (in_array('harga_beli_kemasan', $header) && in_array('isi_kemasan', $header)) {
+            $hilang = array_diff($hilang, ['harga_beli']);
+        }
         if ($hilang) {
             $nama = implode(', ', array_map(fn ($k) => $k === 'nama_produk' ? 'nama' : $k, $hilang));
 
@@ -136,7 +155,8 @@ class ImporProdukService
     private function alasanGagal(array $data): ?string
     {
         ['nama_produk' => $nama, 'kategori' => $kategori, 'harga_beli' => $beli, 'harga_jual' => $jual,
-            'stok' => $stok, 'satuan' => $satuan, 'barcode' => $barcode, 'tgl_kedaluwarsa' => $kedaluwarsa] = $data;
+            'stok' => $stok, 'satuan' => $satuan, 'barcode' => $barcode, 'tgl_kedaluwarsa' => $kedaluwarsa,
+            'harga_beli_kemasan' => $kemasan, 'isi_kemasan' => $isi] = $data;
 
         return match (true) {
             $nama === '' => 'Nama produk kosong',
@@ -144,7 +164,9 @@ class ImporProdukService
             isset($this->namaTerpakai[mb_strtolower($nama)]) => 'Produk dengan nama ini sudah terdaftar',
             $kategori === '' => 'Kategori kosong',
             ! isset($this->kategori[mb_strtolower($kategori)]) => "Kategori “{$kategori}” tidak ditemukan",
-            $beli === '' => 'Harga beli kosong',
+            $beli === '' && $kemasan !== '' && $isi === '' => 'harga_beli_kemasan terisi tapi isi_kemasan kosong',
+            $beli === '' && $kemasan !== '' && ! ($this->angka($isi) && (float) $isi > 0) => "isi_kemasan harus angka lebih dari 0 ({$isi})",
+            $beli === '' => 'Harga beli kosong. Isi harga_beli, atau harga_beli_kemasan + isi_kemasan',
             $jual === '' => 'Harga jual kosong',
             ! $this->angka($beli) || ! $this->angka($jual) => 'Harga harus berupa angka',
             (float) $beli < 0 || (float) $jual < 0 => 'Harga tidak boleh negatif',

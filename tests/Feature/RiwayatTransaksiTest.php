@@ -71,6 +71,17 @@ class RiwayatTransaksiTest extends TestCase
         $this->getJson('/api/transaksi?rentang=setahun')->assertUnprocessable();
     }
 
+    public function test_total_per_hari_untuk_judul_grup(): void
+    {
+        $this->actingAs($this->pemilik, 'sanctum')
+            ->getJson('/api/transaksi?rentang=7_hari')
+            ->assertOk()
+            ->assertJsonPath('ringkasan.per_hari', [
+                now()->toDateString() => 45000,
+                now()->subDays(3)->toDateString() => 5000,
+            ]);
+    }
+
     public function test_cari_nomor_transaksi(): void
     {
         $this->actingAs($this->pemilik, 'sanctum')

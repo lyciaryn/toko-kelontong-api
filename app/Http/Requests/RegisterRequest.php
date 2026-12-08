@@ -26,6 +26,8 @@ class RegisterRequest extends FormRequest
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:pengguna,email'],
             'no_hp' => ['nullable', 'string', 'max:20'],
+            // Hanya dipakai registrasi pemilik: nama toko yang dibuat (form "Daftar akun pemilik").
+            'nama_toko' => ['nullable', 'string', 'max:100'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }

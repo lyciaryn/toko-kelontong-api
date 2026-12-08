@@ -15,9 +15,7 @@ use OpenApi\Attributes as OA;
 
 class TransaksiController extends Controller
 {
-    public function __construct(private CheckoutService $checkout)
-    {
-    }
+    public function __construct(private CheckoutService $checkout) {}
 
     #[OA\Get(
         path: '/api/transaksi',
@@ -62,6 +60,7 @@ class TransaksiController extends Controller
                     new OA\Property(property: 'jumlah_transaksi', type: 'integer', example: 12),
                     new OA\Property(property: 'total_penjualan', type: 'number', example: 540000),
                     new OA\Property(property: 'jumlah_item', type: 'number', example: 63),
+                    new OA\Property(property: 'per_hari', type: 'object', description: 'Total penjualan per tanggal (Y-m-d) di periode ini', example: ['2026-12-05' => 137000, '2026-12-04' => 98000]),
                 ], type: 'object'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
@@ -92,6 +91,9 @@ class TransaksiController extends Controller
             'jumlah_transaksi' => (clone $query)->count(),
             'total_penjualan' => (float) (clone $query)->sum('total'),
             'jumlah_item' => (float) DetailTransaksi::whereIn('id_transaksi', (clone $query)->select('id_transaksi'))->sum('qty'),
+            // Total per tanggal untuk judul grup "Hari ini · Rp137.000" di layar Riwayat.
+            'per_hari' => (clone $query)->selectRaw('DATE(waktu) AS tanggal, SUM(total) AS total')
+                ->groupBy('tanggal')->orderByDesc('tanggal')->pluck('total', 'tanggal')->map(fn ($t) => (float) $t),
         ];
 
         $halaman = $query
