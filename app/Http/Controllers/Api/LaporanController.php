@@ -175,7 +175,7 @@ class LaporanController extends Controller
             ->selesaiAntara($dari, $sampai)->orderBy('waktu')->get();
         foreach ($transaksi as $t) {
             $laba = $t->detail->sum(fn ($d) => ((float) $d->harga_jual - (float) $d->harga_beli) * (float) $d->qty);
-            $baris[] = [$t->no_transaksi, $t->waktu->format('Y-m-d H:i'), $t->kasir->nama, $t->metode_bayar, (float) $t->total, $laba];
+            $baris[] = [$t->no_transaksi, $t->waktu->format('Y-m-d H:i'), $t->kasir?->nama ?? '-', $t->metode_bayar, (float) $t->total, $laba];
         }
 
         $buku = new Spreadsheet;
@@ -204,7 +204,7 @@ class LaporanController extends Controller
             ->map(fn ($t) => [
                 'no_transaksi' => $t->no_transaksi,
                 'waktu' => $t->waktu->format('Y-m-d H:i'),
-                'kasir' => $t->kasir->nama,
+                'kasir' => $t->kasir?->nama ?? '-',
                 'total' => (float) $t->total,
             ])
             ->all();
@@ -273,9 +273,13 @@ class LaporanController extends Controller
             'jumlah_transaksi' => $transaksi()->count(),
             'laba' => (float) $detail()->sum(DB::raw('(harga_jual - harga_beli) * qty')),
             'per_metode' => $transaksi()->selectRaw('metode_bayar, COUNT(*) AS jumlah, SUM(total) AS total')
-                ->groupBy('metode_bayar')->get(),
+                ->groupBy('metode_bayar')->get()
+                ->map(fn ($m) => ['metode_bayar' => $m->metode_bayar, 'jumlah' => (int) $m->jumlah, 'total' => (float) $m->total])
+                ->all(),
             'produk_terlaris' => $detail()->selectRaw('nama_produk, SUM(qty) AS qty, SUM(subtotal) AS total')
-                ->groupBy('nama_produk')->orderByDesc('qty')->limit(5)->get(),
+                ->groupBy('nama_produk')->orderByDesc('qty')->limit(5)->get()
+                ->map(fn ($p) => ['nama_produk' => $p->nama_produk, 'qty' => (float) $p->qty, 'total' => (float) $p->total])
+                ->all(),
         ];
     }
 }
