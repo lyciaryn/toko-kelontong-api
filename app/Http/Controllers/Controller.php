@@ -6,7 +6,7 @@ use OpenApi\Attributes as OA;
 
 #[OA\Info(
     version: '1.0.0',
-    title: 'Toko Kelontong API',
+    title: 'FAVR MaU Beli! API',
     description: <<<'TXT'
         Backend untuk aplikasi kasir toko kelontong.
 
