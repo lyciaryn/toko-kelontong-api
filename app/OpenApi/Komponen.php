@@ -64,6 +64,8 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'stok_menipis', type: 'boolean', example: true),
         new OA\Property(property: 'qty_di_keranjang', type: 'number', example: 1, description: 'Badge angka di kartu produk'),
         new OA\Property(property: 'tersedia', type: 'number', example: 3, description: 'stok − qty_di_keranjang, untuk label "Tersedia N"'),
+        new OA\Property(property: 'terjual_30_hari', type: 'number', example: 12, description: 'Qty terjual 30 hari terakhir (transaksi selesai). Hanya di GET /produk'),
+        new OA\Property(property: 'peringkat_terlaris', type: 'integer', nullable: true, example: 1, description: '1, 2, atau 3 untuk tiga produk terlaris 30 hari terakhir; null untuk yang lain. Hanya di GET /produk'),
         new OA\Property(property: 'tgl_kedaluwarsa', type: 'string', format: 'date', nullable: true),
         new OA\Property(property: 'satuan', type: 'object', properties: [
             new OA\Property(property: 'id_satuan', type: 'integer', example: 2),

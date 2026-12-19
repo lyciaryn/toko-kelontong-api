@@ -3125,15 +3125,46 @@
                     {
                         "name": "urut",
                         "in": "query",
-                        "description": "nama (A-Z) atau terbaru",
+                        "description": "nama (A-Z), terbaru, harga_naik, harga_turun, stok (paling sedikit), atau terlaris (qty terjual 30 hari)",
                         "required": false,
                         "schema": {
                             "type": "string",
                             "enum": [
                                 "nama",
-                                "terbaru"
+                                "terbaru",
+                                "harga_naik",
+                                "harga_turun",
+                                "stok",
+                                "terlaris"
                             ],
                             "default": "nama"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter status stok. kedaluwarsa = tanggal kedaluwarsa dalam 30 hari (termasuk yang sudah lewat)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "menipis",
+                                "habis",
+                                "kedaluwarsa"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "ketersediaan",
+                        "in": "query",
+                        "description": "Layar kasir: bisa_dijual (stok masih ada setelah dikurangi keranjang) atau di_keranjang",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "bisa_dijual",
+                                "di_keranjang"
+                            ]
                         }
                     },
                     {
@@ -3164,7 +3195,8 @@
                                             "type": "object"
                                         },
                                         "meta": {
-                                            "type": "object"
+                                            "type": "object",
+                                            "description": "Paginasi Laravel + jumlah_status {semua, menipis, habis, kedaluwarsa} untuk pencarian dan kategori yang sama (sebelum filter status)"
                                         }
                                     }
                                 }
@@ -5174,6 +5206,17 @@
                         "type": "number",
                         "description": "stok − qty_di_keranjang, untuk label \"Tersedia N\"",
                         "example": 3
+                    },
+                    "terjual_30_hari": {
+                        "type": "number",
+                        "description": "Qty terjual 30 hari terakhir (transaksi selesai). Hanya di GET /produk",
+                        "example": 12
+                    },
+                    "peringkat_terlaris": {
+                        "type": "integer",
+                        "description": "1, 2, atau 3 untuk tiga produk terlaris 30 hari terakhir; null untuk yang lain. Hanya di GET /produk",
+                        "nullable": true,
+                        "example": 1
                     },
                     "tgl_kedaluwarsa": {
                         "type": "string",
