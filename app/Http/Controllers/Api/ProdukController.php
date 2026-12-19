@@ -12,6 +12,7 @@ use App\Support\Format;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 
 class ProdukController extends Controller
@@ -29,14 +30,16 @@ class ProdukController extends Controller
             new OA\Parameter(name: 'q', in: 'query', required: false, description: 'Nama produk atau barcode', schema: new OA\Schema(type: 'string'), example: 'gula'),
             new OA\Parameter(name: 'id_kategori', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 20, maximum: 100)),
-            new OA\Parameter(name: 'urut', in: 'query', required: false, description: 'nama (A-Z) atau terbaru', schema: new OA\Schema(type: 'string', enum: ['nama', 'terbaru'], default: 'nama')),
+            new OA\Parameter(name: 'urut', in: 'query', required: false, description: 'nama (A-Z), terbaru, harga_naik, harga_turun, stok (paling sedikit), atau terlaris (qty terjual 30 hari)', schema: new OA\Schema(type: 'string', enum: ['nama', 'terbaru', 'harga_naik', 'harga_turun', 'stok', 'terlaris'], default: 'nama')),
+            new OA\Parameter(name: 'status', in: 'query', required: false, description: 'Filter status stok. kedaluwarsa = tanggal kedaluwarsa dalam 30 hari (termasuk yang sudah lewat)', schema: new OA\Schema(type: 'string', enum: ['menipis', 'habis', 'kedaluwarsa'])),
+            new OA\Parameter(name: 'ketersediaan', in: 'query', required: false, description: 'Layar kasir: bisa_dijual (stok masih ada setelah dikurangi keranjang) atau di_keranjang', schema: new OA\Schema(type: 'string', enum: ['bisa_dijual', 'di_keranjang'])),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 1)),
         ],
         responses: [
             new OA\Response(response: 200, description: 'Daftar produk (berhalaman)', content: new OA\JsonContent(properties: [
                 new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/Produk')),
                 new OA\Property(property: 'links', type: 'object'),
-                new OA\Property(property: 'meta', type: 'object'),
+                new OA\Property(property: 'meta', type: 'object', description: 'Paginasi Laravel + jumlah_status {semua, menipis, habis, kedaluwarsa} untuk pencarian dan kategori yang sama (sebelum filter status)'),
             ])),
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
             new OA\Response(ref: '#/components/responses/Validasi', response: 422),
@@ -48,27 +51,103 @@ class ProdukController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'id_kategori' => ['nullable', 'integer'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
-            'urut' => ['nullable', 'in:nama,terbaru'],
+            'urut' => ['nullable', 'in:nama,terbaru,harga_naik,harga_turun,stok,terlaris'],
+            'status' => ['nullable', 'in:menipis,habis,kedaluwarsa'],
+            'ketersediaan' => ['nullable', 'in:bisa_dijual,di_keranjang'],
         ]);
 
         $q = trim($data['q'] ?? '');
+        $keranjang = $this->keranjang->isi($request->user());
 
-        $produk = Produk::with(['satuan', 'kategori'])
+        // Pencarian + kategori: dasar untuk daftar dan untuk hitungan per status stok.
+        $dasar = fn () => Produk::query()
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
                 ->where('nama_produk', 'like', "%{$q}%")
                 ->orWhere('barcode', 'like', "{$q}%")))
-            ->when($data['id_kategori'] ?? null, fn ($query, $id) => $query->where('id_kategori', $id))
-            ->when(
-                ($data['urut'] ?? null) === 'terbaru',
-                fn ($query) => $query->orderByDesc('created_at')->orderByDesc('id_produk'),
-                fn ($query) => $query->orderBy('nama_produk'),
-            )
-            ->paginate($data['per_page'] ?? 20)
-            ->withQueryString();
+            ->when($data['id_kategori'] ?? null, fn ($query, $id) => $query->where('id_kategori', $id));
 
-        $this->isiQtyKeranjang($request, $produk->getCollection());
+        $produk = $dasar()
+            ->with(['satuan', 'kategori'])
+            ->select('produk.*')
+            ->selectSub($this->terjual30Hari(), 'terjual_30_hari')
+            ->when($data['status'] ?? null, fn ($query, $status) => $this->filterStatus($query, $status))
+            ->when($data['ketersediaan'] ?? null, fn ($query, $k) => $this->filterKetersediaan($query, $k, $keranjang));
 
-        return ProdukResource::collection($produk);
+        match ($data['urut'] ?? 'nama') {
+            'terbaru' => $produk->orderByDesc('created_at')->orderByDesc('id_produk'),
+            'harga_naik' => $produk->orderBy('harga_jual')->orderBy('nama_produk'),
+            'harga_turun' => $produk->orderByDesc('harga_jual')->orderBy('nama_produk'),
+            'stok' => $produk->orderBy('stok')->orderBy('nama_produk'),
+            'terlaris' => $produk->orderByDesc('terjual_30_hari')->orderBy('nama_produk'),
+            default => $produk->orderBy('nama_produk'),
+        };
+
+        $halaman = $produk->paginate($data['per_page'] ?? 20)->withQueryString();
+
+        $peringkat = $this->peringkatTerlaris();
+        $halaman->getCollection()->each(function (Produk $p) use ($keranjang, $peringkat) {
+            $p->qty_di_keranjang = $keranjang[$p->id_produk] ?? 0;
+            $p->peringkat_terlaris = $peringkat[$p->id_produk] ?? null;
+        });
+
+        return ProdukResource::collection($halaman)->additional(['meta' => [
+            'jumlah_status' => [
+                'semua' => $dasar()->count(),
+                'menipis' => $this->filterStatus($dasar(), 'menipis')->count(),
+                'habis' => $this->filterStatus($dasar(), 'habis')->count(),
+                'kedaluwarsa' => $this->filterStatus($dasar(), 'kedaluwarsa')->count(),
+            ],
+        ]]);
+    }
+
+    /** Subquery qty terjual 30 hari terakhir (transaksi selesai) per produk. */
+    private function terjual30Hari()
+    {
+        return DB::table('detail_transaksi')
+            ->join('transaksi', 'transaksi.id_transaksi', '=', 'detail_transaksi.id_transaksi')
+            ->whereColumn('detail_transaksi.id_produk', 'produk.id_produk')
+            ->where('transaksi.status', 'selesai')
+            ->where('transaksi.waktu', '>=', now()->subDays(30)->startOfDay())
+            ->selectRaw('COALESCE(SUM(detail_transaksi.qty), 0)');
+    }
+
+    /** Tiga produk terlaris 30 hari terakhir: id_produk => 1, 2, 3 (untuk lencana #1 di kasir). */
+    private function peringkatTerlaris(): array
+    {
+        return Produk::query()
+            ->select('id_produk')
+            ->selectSub($this->terjual30Hari(), 'terjual')
+            ->orderByDesc('terjual')->orderBy('nama_produk')
+            ->limit(3)->get()
+            ->filter(fn ($p) => (float) $p->terjual > 0)
+            ->values()
+            ->mapWithKeys(fn ($p, $i) => [$p->id_produk => $i + 1])
+            ->all();
+    }
+
+    private function filterStatus($query, string $status)
+    {
+        return match ($status) {
+            'menipis' => $query->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum'),
+            'habis' => $query->where('stok', '<=', 0),
+            'kedaluwarsa' => $query->whereNotNull('tgl_kedaluwarsa')->whereDate('tgl_kedaluwarsa', '<=', today()->addDays(30)),
+        };
+    }
+
+    /** @param  array<int, float>  $keranjang  id_produk => qty di keranjang kasir ini */
+    private function filterKetersediaan($query, string $ketersediaan, array $keranjang)
+    {
+        if ($ketersediaan === 'di_keranjang') {
+            return $query->whereIn('id_produk', array_keys($keranjang));
+        }
+
+        // Bisa dijual: stok masih ada dan belum semuanya masuk keranjang.
+        $query->where('stok', '>', 0);
+        foreach ($keranjang as $id => $qty) {
+            $query->where(fn ($w) => $w->where('id_produk', '!=', $id)->orWhere('stok', '>', $qty));
+        }
+
+        return $query;
     }
 
     #[OA\Get(
