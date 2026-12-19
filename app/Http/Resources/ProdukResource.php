@@ -30,6 +30,8 @@ class ProdukResource extends JsonResource
             'stok_menipis' => $stok > 0 && $stok <= $minimum,
             'qty_di_keranjang' => $diKeranjang,
             'tersedia' => max(0, $stok - $diKeranjang),
+            'terjual_30_hari' => $this->when(isset($this->terjual_30_hari), fn () => (float) $this->terjual_30_hari),
+            'peringkat_terlaris' => $this->when(isset($this->terjual_30_hari), fn () => $this->peringkat_terlaris),
             'tgl_kedaluwarsa' => $this->tgl_kedaluwarsa?->toDateString(),
             'satuan' => $this->whenLoaded('satuan', fn () => [
                 'id_satuan' => $this->satuan->id_satuan,
