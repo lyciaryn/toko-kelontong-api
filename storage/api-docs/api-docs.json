@@ -1,7 +1,7 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Toko Kelontong API",
+        "title": "FAVR MaU Beli! API",
         "description": "Backend untuk aplikasi kasir toko kelontong.\n\nCara mencoba: login dulu lewat POST /api/auth/login (akun dummy pemilik@toko.test atau kasir@toko.test, password: password), salin token-nya, lalu klik tombol Authorize.\n\nSemua respons berbentuk JSON yang seragam: {\"message\": \"...\", \"data\": ...}. Error validasi (422) menambahkan \"errors\" per field. Endpoint bertanda (pemilik) menolak akun kasir dengan 403.",
         "version": "1.0.0"
     },
