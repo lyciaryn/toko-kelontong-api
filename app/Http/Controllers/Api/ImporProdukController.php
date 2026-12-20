@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\ImporProdukService;
 use App\Services\NotifikasiService;
 use App\Services\TemplateImporService;
+use App\Support\Format;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
@@ -98,6 +99,10 @@ class ImporProdukController extends Controller
     {
         $format = $request->validate(['format' => ['nullable', 'in:csv,xlsx']])['format'] ?? 'xlsx';
 
-        return response()->streamDownload(fn () => $layanan->tulis($format), "template_impor_produk.{$format}");
+        return response()->streamDownload(
+            fn () => $layanan->tulis($format),
+            "template_impor_produk.{$format}",
+            ['Content-Type' => Format::MIME_BERKAS[$format]],
+        );
     }
 }
