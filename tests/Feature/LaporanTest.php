@@ -44,9 +44,11 @@ class LaporanTest extends TestCase
 
     public function test_ekspor_csv_dan_xlsx(): void
     {
-        $csv = $this->get('/api/laporan/ekspor?format=csv')->assertOk();
+        $csv = $this->get('/api/laporan/ekspor?format=csv')->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
         $this->assertStringContainsString('No Transaksi', $csv->streamedContent());
-        $this->get('/api/laporan/ekspor')->assertOk();
+        $this->get('/api/laporan/ekspor')->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     public function test_impor_csv_melaporkan_baris_berhasil_dan_gagal(): void
@@ -138,7 +140,9 @@ class LaporanTest extends TestCase
 
     public function test_template_impor_bisa_diunduh_lalu_diimpor_kembali(): void
     {
-        $csv = $this->get('/api/produk/impor/template?format=csv')->assertOk()->streamedContent();
+        $csv = $this->get('/api/produk/impor/template?format=csv')->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->streamedContent();
         $this->assertStringContainsString('stok_minimum', $csv);
 
         $this->postJson('/api/produk/impor', ['file' => UploadedFile::fake()->createWithContent('t.csv', $csv)])
@@ -146,7 +150,8 @@ class LaporanTest extends TestCase
             ->assertJsonPath('data.berhasil', 3);
 
         $this->get('/api/produk/impor/template?format=xlsx')->assertOk()
-            ->assertDownload('template_impor_produk.xlsx');
+            ->assertDownload('template_impor_produk.xlsx')
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     public function test_ringkasan_menyertakan_transaksi_terbaru(): void
