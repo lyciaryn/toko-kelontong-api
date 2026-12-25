@@ -1,6 +1,6 @@
 {
     "info": {
-        "name": "Toko Kelontong API",
+        "name": "FAVR MaU Beli! API",
         "description": "Backend untuk aplikasi kasir toko kelontong.\n\nCara mencoba: login dulu lewat POST /api/auth/login (akun dummy pemilik@toko.test atau kasir@toko.test, password: password), salin token-nya, lalu klik tombol Authorize.\n\nSemua respons berbentuk JSON yang seragam: {\"message\": \"...\", \"data\": ...}. Error validasi (422) menambahkan \"errors\" per field. Endpoint bertanda (pemilik) menolak akun kasir dengan 403.\n\nCara pakai: pilih environment \"Toko Kelontong - Lokal\", jalankan request Auth › Login. Token otomatis tersimpan ke variabel {{token}} dan dipakai semua request lain.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
@@ -4449,7 +4449,7 @@
                             "body": "{\n    \"message\": \"Produk tidak ditemukan.\"\n}\n"
                         },
                         {
-                            "name": "409 · Satuan masih dipakai produk",
+                            "name": "409 · Satuan masih dipakai produk aktif atau tercatat pada produk yang sudah dihapus",
                             "originalRequest": {
                                 "method": "DELETE",
                                 "header": [
@@ -4477,7 +4477,7 @@
                                     ]
                                 }
                             },
-                            "status": "Satuan masih dipakai produk",
+                            "status": "Satuan masih dipakai produk aktif atau tercatat pada produk yang sudah dihapus",
                             "code": 409,
                             "_postman_previewlanguage": "json",
                             "header": [

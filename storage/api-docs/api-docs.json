@@ -4167,7 +4167,7 @@
                         "$ref": "#/components/responses/TidakDitemukan"
                     },
                     "409": {
-                        "description": "Satuan masih dipakai produk",
+                        "description": "Satuan masih dipakai produk aktif atau tercatat pada produk yang sudah dihapus",
                         "content": {
                             "application/json": {
                                 "schema": {
