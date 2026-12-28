@@ -1,7 +1,7 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Toko Kelontong API",
+        "title": "FAVR MaU Beli! API",
         "description": "Backend untuk aplikasi kasir toko kelontong.\n\nCara mencoba: login dulu lewat POST /api/auth/login (akun dummy pemilik@toko.test atau kasir@toko.test, password: password), salin token-nya, lalu klik tombol Authorize.\n\nSemua respons berbentuk JSON yang seragam: {\"message\": \"...\", \"data\": ...}. Error validasi (422) menambahkan \"errors\" per field. Endpoint bertanda (pemilik) menolak akun kasir dengan 403.",
         "version": "1.0.0"
     },
@@ -16,6 +16,102 @@
         }
     ],
     "paths": {
+        "/api/toko/aturan": {
+            "get": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Lihat stok minimum bawaan dan batas transaksi besar (pemilik)",
+                "operationId": "lihatAturanToko",
+                "responses": {
+                    "200": {
+                        "description": "Aturan toko",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AturanToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TokoBelumDiatur"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Pengaturan Toko"
+                ],
+                "summary": "Ubah stok minimum bawaan dan batas transaksi besar (pemilik)",
+                "description": "Kirim keduanya sekaligus. Stok minimum bawaan hanya mengisi otomatis produk baru; produk lama tetap memakai stok minimumnya sendiri. Batas 0 berarti notifikasi transaksi besar tidak pernah dikirim.",
+                "operationId": "ubahAturanToko",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AturanToko"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Disimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Aturan toko disimpan."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/AturanToko"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/BukanPemilik"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/TokoBelumDiatur"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/auth/register": {
             "post": {
                 "tags": [
@@ -46,6 +142,13 @@
                                         "nullable": true,
                                         "maxLength": 20,
                                         "example": "081234567890"
+                                    },
+                                    "nama_toko": {
+                                        "type": "string",
+                                        "description": "Nama toko baru. Dipakai hanya kalau toko belum ada.",
+                                        "nullable": true,
+                                        "maxLength": 100,
+                                        "example": "Toko Berkah Sari"
                                     },
                                     "password": {
                                         "type": "string",
@@ -355,6 +458,273 @@
                 ]
             }
         },
+        "/api/beranda": {
+            "get": {
+                "tags": [
+                    "Laporan"
+                ],
+                "summary": "Data layar Beranda untuk rentang waktu yang dipilih (pemilik & kasir)",
+                "description": "Satu endpoint untuk Beranda pemilik dan kasir, mengikuti chip rentang di prototype.\nKasir hanya menghitung transaksi yang ia catat sendiri; laba, per_kasir, stok_menipis, dan segera_kedaluwarsa hanya dikirim ke pemilik.\ngrafik.per = \"jam\" untuk rentang satu hari (dari jam buka sampai jam tutup), selain itu \"hari\".\npembanding membandingkan omzet dengan periode sepanjang sama tepat sebelumnya (\"Hari ini\" dibanding kemarin sampai jam yang sama); persen null kalau periode sebelumnya tanpa penjualan.",
+                "operationId": "beranda",
+                "parameters": [
+                    {
+                        "name": "rentang",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "hari_ini",
+                                "kemarin",
+                                "7_hari",
+                                "30_hari",
+                                "bulan_ini",
+                                "kustom"
+                            ],
+                            "default": "hari_ini"
+                        }
+                    },
+                    {
+                        "name": "dari",
+                        "in": "query",
+                        "description": "Wajib untuk rentang kustom",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "sampai",
+                        "in": "query",
+                        "description": "Wajib untuk rentang kustom, paling lambat hari ini, maksimal 90 hari dari tanggal dari",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-12-07"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data beranda",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Beranda berhasil diambil."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "nama_toko": {
+                                                    "type": "string",
+                                                    "example": "Toko Berkah Sari"
+                                                },
+                                                "rentang": {
+                                                    "type": "string",
+                                                    "example": "hari_ini"
+                                                },
+                                                "label": {
+                                                    "type": "string",
+                                                    "example": "Hari ini"
+                                                },
+                                                "dari": {
+                                                    "type": "string",
+                                                    "format": "date"
+                                                },
+                                                "sampai": {
+                                                    "type": "string",
+                                                    "format": "date"
+                                                },
+                                                "jumlah_hari": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "omzet": {
+                                                    "type": "number",
+                                                    "example": 540000
+                                                },
+                                                "jumlah_transaksi": {
+                                                    "type": "integer",
+                                                    "example": 12
+                                                },
+                                                "item_terjual": {
+                                                    "type": "number",
+                                                    "example": 63
+                                                },
+                                                "rata_rata_transaksi": {
+                                                    "type": "number",
+                                                    "example": 45000
+                                                },
+                                                "rata_rata_harian": {
+                                                    "type": "number",
+                                                    "example": 540000
+                                                },
+                                                "laba": {
+                                                    "type": "number",
+                                                    "description": "Hanya pemilik",
+                                                    "example": 98000
+                                                },
+                                                "pembanding": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "label": {
+                                                            "type": "string",
+                                                            "example": "kemarin di jam yang sama"
+                                                        },
+                                                        "omzet": {
+                                                            "type": "number",
+                                                            "example": 480000
+                                                        },
+                                                        "persen": {
+                                                            "type": "integer",
+                                                            "nullable": true,
+                                                            "example": 13
+                                                        }
+                                                    }
+                                                },
+                                                "grafik": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "per": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "jam",
+                                                                "hari"
+                                                            ]
+                                                        },
+                                                        "titik": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "mulai": {
+                                                                        "type": "string",
+                                                                        "format": "date-time"
+                                                                    },
+                                                                    "omzet": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "jumlah_transaksi": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "per_metode": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "metode": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "tunai",
+                                                                    "transfer",
+                                                                    "qris"
+                                                                ]
+                                                            },
+                                                            "total": {
+                                                                "type": "number"
+                                                            },
+                                                            "jumlah": {
+                                                                "type": "integer"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "terlaris": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "nama_produk": {
+                                                                "type": "string"
+                                                            },
+                                                            "satuan": {
+                                                                "type": "string"
+                                                            },
+                                                            "qty": {
+                                                                "type": "number"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "per_kasir": {
+                                                    "type": "array",
+                                                    "description": "Hanya pemilik",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id_pengguna": {
+                                                                "type": "integer"
+                                                            },
+                                                            "nama": {
+                                                                "type": "string"
+                                                            },
+                                                            "total": {
+                                                                "type": "number"
+                                                            },
+                                                            "jumlah": {
+                                                                "type": "integer"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "transaksi_terbaru": {
+                                                    "type": "array",
+                                                    "description": "4 transaksi terbaru di rentang ini, bentuknya sama dengan baris Riwayat",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "jumlah_stok_menipis": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                },
+                                                "stok_menipis": {
+                                                    "type": "array",
+                                                    "description": "Hanya pemilik",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Produk"
+                                                    }
+                                                },
+                                                "segera_kedaluwarsa": {
+                                                    "type": "array",
+                                                    "description": "Hanya pemilik: kedaluwarsa dalam 30 hari (termasuk yang sudah lewat)",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Produk"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/produk/{id_produk}/foto": {
             "post": {
                 "tags": [
@@ -568,6 +938,15 @@
                                                             "harga_jual": {
                                                                 "type": "number",
                                                                 "example": 78000
+                                                            },
+                                                            "harga_beli": {
+                                                                "type": "number",
+                                                                "example": 1000
+                                                            },
+                                                            "dari_kemasan": {
+                                                                "type": "boolean",
+                                                                "description": "true kalau harga_beli dihitung dari harga_beli_kemasan ÷ isi_kemasan",
+                                                                "example": false
                                                             }
                                                         }
                                                     }
@@ -2746,15 +3125,46 @@
                     {
                         "name": "urut",
                         "in": "query",
-                        "description": "nama (A-Z) atau terbaru",
+                        "description": "nama (A-Z), terbaru, harga_naik, harga_turun, stok (paling sedikit), atau terlaris (qty terjual 30 hari)",
                         "required": false,
                         "schema": {
                             "type": "string",
                             "enum": [
                                 "nama",
-                                "terbaru"
+                                "terbaru",
+                                "harga_naik",
+                                "harga_turun",
+                                "stok",
+                                "terlaris"
                             ],
                             "default": "nama"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter status stok. kedaluwarsa = tanggal kedaluwarsa dalam 30 hari (termasuk yang sudah lewat)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "menipis",
+                                "habis",
+                                "kedaluwarsa"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "ketersediaan",
+                        "in": "query",
+                        "description": "Layar kasir: bisa_dijual (stok masih ada setelah dikurangi keranjang) atau di_keranjang",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "bisa_dijual",
+                                "di_keranjang"
+                            ]
                         }
                     },
                     {
@@ -2785,7 +3195,8 @@
                                             "type": "object"
                                         },
                                         "meta": {
-                                            "type": "object"
+                                            "type": "object",
+                                            "description": "Paginasi Laravel + jumlah_status {semua, menipis, habis, kedaluwarsa} untuk pencarian dan kategori yang sama (sebelum filter status)"
                                         }
                                     }
                                 }
@@ -3756,7 +4167,7 @@
                         "$ref": "#/components/responses/TidakDitemukan"
                     },
                     "409": {
-                        "description": "Satuan masih dipakai produk",
+                        "description": "Satuan masih dipakai produk aktif atau tercatat pada produk yang sudah dihapus",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4179,6 +4590,14 @@
                                                 "jumlah_item": {
                                                     "type": "number",
                                                     "example": 63
+                                                },
+                                                "per_hari": {
+                                                    "type": "object",
+                                                    "description": "Total penjualan per tanggal (Y-m-d) di periode ini",
+                                                    "example": {
+                                                        "2026-12-05": 137000,
+                                                        "2026-12-04": 98000
+                                                    }
                                                 }
                                             }
                                         }
@@ -4415,10 +4834,204 @@
                     }
                 ]
             }
+        },
+        "/api/tutup-kas/hari-ini": {
+            "get": {
+                "tags": [
+                    "Tutup Kas"
+                ],
+                "summary": "Data untuk layar tutup kas hari ini",
+                "description": "Penjualan hari ini per metode bayar, modal awal yang disarankan (dari tutup kas terakhir, atau modal awal bawaan toko), daftar pecahan, dan hasil tutup kas hari ini kalau sudah ditutup (null kalau belum).",
+                "operationId": "tutupKasHariIni",
+                "responses": {
+                    "200": {
+                        "description": "Ringkasan hari ini",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TutupKasHariIni"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/tutup-kas": {
+            "post": {
+                "tags": [
+                    "Tutup Kas"
+                ],
+                "summary": "Simpan (atau hitung ulang) tutup kas hari ini",
+                "description": "Server menghitung sendiri penjualan tunai/QRIS/transfer hari ini. seharusnya = modal_awal + penjualan tunai; selisih = uang fisik − seharusnya. Uang wajib dihitung (kecuali seharusnya Rp0) dan catatan wajib diisi kalau ada selisih. Kalau hari ini sudah ditutup, hasil lama ditimpa (200). Selisih dari kasir dikirim sebagai notifikasi tutup_kas ke pemilik.",
+                "operationId": "simpanTutupKas",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TutupKasInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Tutup kas tersimpan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Tutup kas tersimpan dengan selisih lebih Rp6.000."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TutupKas"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Hitung ulang: tutup kas hari ini diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Tutup kas diperbarui. Uang di laci pas."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TutupKas"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "description": "Input tidak valid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Ada selisih Rp6.000. Tulis penyebabnya."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "catatan": [
+                                                    "Ada selisih Rp6.000. Tulis penyebabnya."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "get": {
+                "tags": [
+                    "Tutup Kas"
+                ],
+                "summary": "Riwayat tutup kas hari-hari sebelumnya",
+                "description": "Tutup kas sebelum hari ini, terbaru di atas. Pemilik melihat semua; kasir hanya yang ia tutup sendiri. Tutup kas hari ini ada di /api/tutup-kas/hari-ini.",
+                "operationId": "riwayatTutupKas",
+                "parameters": [
+                    {
+                        "name": "hari",
+                        "in": "query",
+                        "description": "Berapa hari ke belakang",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 31,
+                            "default": 7
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Riwayat tutup kas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TutupKas"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/TidakLogin"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
         }
     },
     "components": {
         "schemas": {
+            "AturanToko": {
+                "type": "object",
+                "description": "Dua aturan di layar Pengaturan (khusus pemilik):\n- stok_minimum_default: isian awal \"Stok minimum\" di form produk baru dan impor Excel.\n- batas_transaksi_besar: transaksi dengan total sebesar ini atau lebih mengirim notifikasi ke pemilik. 0 = tidak pernah.",
+                "properties": {
+                    "stok_minimum_default": {
+                        "type": "number",
+                        "example": 5
+                    },
+                    "batas_transaksi_besar": {
+                        "type": "number",
+                        "example": 250000
+                    }
+                }
+            },
             "StatusToko": {
                 "type": "object",
                 "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
@@ -4593,6 +5206,17 @@
                         "type": "number",
                         "description": "stok − qty_di_keranjang, untuk label \"Tersedia N\"",
                         "example": 3
+                    },
+                    "terjual_30_hari": {
+                        "type": "number",
+                        "description": "Qty terjual 30 hari terakhir (transaksi selesai). Hanya di GET /produk",
+                        "example": 12
+                    },
+                    "peringkat_terlaris": {
+                        "type": "integer",
+                        "description": "1, 2, atau 3 untuk tiga produk terlaris 30 hari terakhir; null untuk yang lain. Hanya di GET /produk",
+                        "nullable": true,
+                        "example": 1
                     },
                     "tgl_kedaluwarsa": {
                         "type": "string",
@@ -5008,7 +5632,13 @@
                             "stok_menipis",
                             "kedaluwarsa",
                             "transaksi_besar",
-                            "tutup_kas"
+                            "tutup_kas",
+                            "jam_operasional",
+                            "pembayaran",
+                            "keamanan",
+                            "akun_kasir",
+                            "impor",
+                            "perubahan_harga"
                         ],
                         "example": "stok_habis"
                     },
@@ -5107,6 +5737,31 @@
                     "tutup_kas": {
                         "type": "boolean",
                         "example": false
+                    },
+                    "keamanan": {
+                        "type": "boolean",
+                        "description": "Pemilik: 3 kali gagal masuk atau akun terkunci",
+                        "example": true
+                    },
+                    "akun_kasir": {
+                        "type": "boolean",
+                        "description": "Pemilik: akun kasir dibuat, diaktifkan, atau dinonaktifkan",
+                        "example": true
+                    },
+                    "impor": {
+                        "type": "boolean",
+                        "description": "Pemilik: impor produk dengan baris gagal",
+                        "example": true
+                    },
+                    "perubahan_harga": {
+                        "type": "boolean",
+                        "description": "Kasir: harga jual produk diubah",
+                        "example": true
+                    },
+                    "pembayaran": {
+                        "type": "boolean",
+                        "description": "Kasir: metode bayar atau QRIS diubah",
+                        "example": true
                     }
                 }
             },
@@ -5631,6 +6286,261 @@
                     "nama_supplier": "Toko Tri Wijaya"
                 }
             },
+            "PenjualanHarian": {
+                "type": "object",
+                "description": "Penjualan selesai per metode bayar",
+                "properties": {
+                    "tunai": {
+                        "type": "number",
+                        "example": 0
+                    },
+                    "qris": {
+                        "type": "number",
+                        "example": 42000
+                    },
+                    "transfer": {
+                        "type": "number",
+                        "example": 15000
+                    },
+                    "total": {
+                        "type": "number",
+                        "example": 57000
+                    }
+                }
+            },
+            "TutupKas": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "id_tutup_kas": {
+                        "type": "integer",
+                        "example": 31
+                    },
+                    "tanggal": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-07"
+                    },
+                    "modal_awal": {
+                        "type": "number",
+                        "example": 250000
+                    },
+                    "rincian_pecahan": {
+                        "type": "array",
+                        "description": "Hanya pecahan yang ada isinya, besar ke kecil",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "pecahan": {
+                                    "type": "integer",
+                                    "example": 100000
+                                },
+                                "jumlah": {
+                                    "type": "integer",
+                                    "example": 2
+                                },
+                                "subtotal": {
+                                    "type": "integer",
+                                    "example": 200000
+                                }
+                            }
+                        }
+                    },
+                    "kas_dihitung": {
+                        "type": "number",
+                        "description": "Uang fisik di laci",
+                        "example": 256000
+                    },
+                    "penjualan": {
+                        "description": "Penjualan saat kas ditutup",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PenjualanHarian"
+                            }
+                        ]
+                    },
+                    "jumlah_transaksi": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "kas_seharusnya": {
+                        "type": "number",
+                        "description": "modal_awal + penjualan tunai",
+                        "example": 250000
+                    },
+                    "selisih": {
+                        "type": "number",
+                        "description": "kas_dihitung − kas_seharusnya; minus berarti kurang",
+                        "example": 6000
+                    },
+                    "kas_bersih": {
+                        "type": "number",
+                        "description": "kas_dihitung − modal_awal",
+                        "example": 6000
+                    },
+                    "omzet": {
+                        "type": "number",
+                        "description": "kas_bersih + QRIS + transfer",
+                        "example": 63000
+                    },
+                    "catatan": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Pembeli tidak mau kembalian"
+                    },
+                    "ditutup_pada": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ditutup_oleh": {
+                        "type": "object",
+                        "properties": {
+                            "id_pengguna": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "Dimas Prasetyo"
+                            }
+                        }
+                    }
+                }
+            },
+            "TutupKasHariIni": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "tanggal": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-07"
+                    },
+                    "penjualan": {
+                        "type": "object",
+                        "properties": {
+                            "tunai": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "qris": {
+                                "type": "number",
+                                "example": 42000
+                            },
+                            "transfer": {
+                                "type": "number",
+                                "example": 15000
+                            },
+                            "total": {
+                                "type": "number",
+                                "example": 57000
+                            },
+                            "jumlah_transaksi": {
+                                "type": "integer",
+                                "example": 3
+                            }
+                        }
+                    },
+                    "modal_awal_saran": {
+                        "type": "number",
+                        "description": "Modal awal tutup kas terakhir, atau modal awal bawaan toko",
+                        "example": 250000
+                    },
+                    "pecahan": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "example": [
+                            100000,
+                            50000,
+                            20000,
+                            10000,
+                            5000,
+                            2000,
+                            1000,
+                            500
+                        ]
+                    },
+                    "tutup_kas": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TutupKas"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ],
+                        "description": "null kalau hari ini belum ditutup"
+                    }
+                }
+            },
+            "TutupKasInput": {
+                "type": "object",
+                "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
+                "properties": {
+                    "modal_awal": {
+                        "type": "integer",
+                        "description": "Uang kembalian di laci saat toko buka, boleh 0",
+                        "example": 250000
+                    },
+                    "rincian_pecahan": {
+                        "type": "array",
+                        "description": "Pecahan 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500; masing-masing paling banyak sekali",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "pecahan": {
+                                    "type": "integer",
+                                    "example": 100000
+                                },
+                                "jumlah": {
+                                    "type": "integer",
+                                    "description": "Lembar atau keping",
+                                    "example": 2
+                                }
+                            },
+                            "required": [
+                                "pecahan",
+                                "jumlah"
+                            ]
+                        }
+                    },
+                    "catatan": {
+                        "type": "string",
+                        "description": "Wajib kalau ada selisih",
+                        "nullable": true,
+                        "maxLength": 120,
+                        "example": "Pembeli tidak mau kembalian"
+                    }
+                },
+                "required": [
+                    "modal_awal",
+                    "rincian_pecahan"
+                ],
+                "example": {
+                    "modal_awal": 250000,
+                    "rincian_pecahan": [
+                        {
+                            "pecahan": 100000,
+                            "jumlah": 2
+                        },
+                        {
+                            "pecahan": 50000,
+                            "jumlah": 1
+                        },
+                        {
+                            "pecahan": 2000,
+                            "jumlah": 3
+                        }
+                    ],
+                    "catatan": "Pembeli tidak mau kembalian"
+                }
+            },
             "AkunQris": {
                 "type": "object",
                 "description": "Skema dan respons Swagger yang dipakai bersama oleh beberapa endpoint.\nKelas ini hanya wadah anotasi, tidak dipakai di kode aplikasi.",
@@ -5887,6 +6797,10 @@
         {
             "name": "Stok Masuk",
             "description": "Khusus pemilik: isi stok per satuan atau per kemasan (dus, renteng) dan riwayatnya"
+        },
+        {
+            "name": "Tutup Kas",
+            "description": "Pemilik & kasir: cocokkan uang di laci dengan penjualan tunai di akhir hari, beserta riwayatnya"
         },
         {
             "name": "Laporan",

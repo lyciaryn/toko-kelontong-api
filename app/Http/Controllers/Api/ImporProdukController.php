@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\ImporProdukService;
+use App\Services\NotifikasiService;
 use App\Services\TemplateImporService;
+use App\Support\Format;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
@@ -43,6 +45,8 @@ class ImporProdukController extends Controller
                     new OA\Property(property: 'produk_baru', type: 'array', items: new OA\Items(properties: [
                         new OA\Property(property: 'nama_produk', type: 'string', example: 'Beras Pandan Wangi 5 kg'),
                         new OA\Property(property: 'harga_jual', type: 'number', example: 78000),
+                        new OA\Property(property: 'harga_beli', type: 'number', example: 1000),
+                        new OA\Property(property: 'dari_kemasan', type: 'boolean', example: false, description: 'true kalau harga_beli dihitung dari harga_beli_kemasan ÷ isi_kemasan'),
                     ])),
                 ]),
             ])),
@@ -59,6 +63,13 @@ class ImporProdukController extends Controller
         $request->validate(['file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120']]);
 
         $hasil = $layanan->impor($request->file('file')->getRealPath());
+
+        if ($hasil['gagal'] > 0) {
+            $nama = $request->file('file')->getClientOriginalName();
+            app(NotifikasiService::class)->kirim('impor', "Impor {$nama}: {$hasil['gagal']} baris gagal",
+                "{$hasil['berhasil']} produk masuk katalog. Baris gagal: ".collect($hasil['baris_gagal'])->pluck('baris')->implode(', ').'.',
+                'pemilik');
+        }
 
         return response()->json([
             'message' => "Impor selesai: {$hasil['berhasil']} baris berhasil, {$hasil['gagal']} gagal.",
@@ -88,6 +99,10 @@ class ImporProdukController extends Controller
     {
         $format = $request->validate(['format' => ['nullable', 'in:csv,xlsx']])['format'] ?? 'xlsx';
 
-        return response()->streamDownload(fn () => $layanan->tulis($format), "template_impor_produk.{$format}");
+        return response()->streamDownload(
+            fn () => $layanan->tulis($format),
+            "template_impor_produk.{$format}",
+            ['Content-Type' => Format::MIME_BERKAS[$format]],
+        );
     }
 }

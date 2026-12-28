@@ -15,6 +15,11 @@ class NotifikasiService
         'kedaluwarsa' => 'kedaluwarsa',
         'transaksi_besar' => 'transaksi_besar',
         'tutup_kas' => 'tutup_kas',
+        'keamanan' => 'keamanan',
+        'akun_kasir' => 'akun_kasir',
+        'impor' => 'impor',
+        'perubahan_harga' => 'perubahan_harga',
+        'pembayaran' => 'pembayaran',
     ];
 
     /**

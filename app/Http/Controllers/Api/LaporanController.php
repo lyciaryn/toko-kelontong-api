@@ -8,6 +8,7 @@ use App\Models\DetailTransaksi;
 use App\Models\PengaturanToko;
 use App\Models\Produk;
 use App\Models\Transaksi;
+use App\Support\Format;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -191,7 +192,11 @@ class LaporanController extends Controller
         }
         $writer = IOFactory::createWriter($buku, $format === 'csv' ? 'Csv' : 'Xlsx');
 
-        return response()->streamDownload(fn () => $writer->save('php://output'), "laporan_{$dari}_{$sampai}.{$format}");
+        return response()->streamDownload(
+            fn () => $writer->save('php://output'),
+            "laporan_{$dari}_{$sampai}.{$format}",
+            ['Content-Type' => Format::MIME_BERKAS[$format]],
+        );
     }
 
     private function transaksiTerbaru(string $dari, string $sampai): array

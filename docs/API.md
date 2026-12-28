@@ -294,6 +294,9 @@ Query (semua opsional):
 | `id_kategori` | `1` | Filter kategori |
 | `per_page` | `20` | Jumlah per halaman (maks. 100) |
 | `page` | `1` | Halaman |
+| `urut` | `harga_naik` | `nama` (bawaan, A–Z), `terbaru`, `harga_naik`, `harga_turun`, `stok` (paling sedikit), `terlaris` (qty terjual 30 hari) |
+| `status` | `menipis` | Filter status stok: `menipis`, `habis`, atau `kedaluwarsa` (tanggal kedaluwarsa dalam 30 hari, termasuk yang sudah lewat) |
+| `ketersediaan` | `bisa_dijual` | Layar kasir: `bisa_dijual` (stok masih ada setelah dikurangi keranjang) atau `di_keranjang` |
 
 Respons `200`:
 ```json
@@ -311,13 +314,18 @@ Respons `200`:
       "stok_menipis": true,
       "qty_di_keranjang": 1,
       "tersedia": 3,
+      "terjual_30_hari": 12,
+      "peringkat_terlaris": 1,
       "tgl_kedaluwarsa": "2027-03-30",
       "satuan": { "id_satuan": 2, "nama_satuan": "Kilogram", "singkatan": "kg", "boleh_desimal": true },
       "kategori": { "id_kategori": 1, "nama_kategori": "Sembako", "warna_penanda": "#F59E0B" }
     }
   ],
   "links": { "first": "…", "last": "…", "prev": null, "next": "…" },
-  "meta": { "current_page": 1, "last_page": 3, "per_page": 20, "total": 42 }
+  "meta": {
+    "current_page": 1, "last_page": 3, "per_page": 20, "total": 42,
+    "jumlah_status": { "semua": 42, "menipis": 3, "habis": 1, "kedaluwarsa": 2 }
+  }
 }
 ```
 
@@ -325,6 +333,8 @@ Respons `200`:
 - `tersedia` = `stok − qty_di_keranjang` → label "Tersedia 3 kg". Kalau `stok_habis` tampilkan "Stok habis"; kalau `tersedia` 0 tapi stok ada, "Semua sudah di keranjang".
 - Hasil pencarian kosong → `data: []` → tampilkan "Tidak ada “…”".
 - `harga_beli` hanya muncul jika yang login **pemilik**.
+- `terjual_30_hari` dan `peringkat_terlaris` → lencana "#1", "#2", "#3" di kartu kasir dan urutan "Terlaris".
+- `meta.jumlah_status` dihitung dari pencarian + kategori yang sama, sebelum filter `status`, untuk angka di chip "Status stok" pada sheet filter.
 
 #### `GET /produk/{id_produk}`
 

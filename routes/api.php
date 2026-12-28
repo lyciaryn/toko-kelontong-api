@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\AturanTokoController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BerandaController;
 use App\Http\Controllers\Api\FotoProdukController;
 use App\Http\Controllers\Api\ImporProdukController;
 use App\Http\Controllers\Api\JamOperasionalController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Api\SatuanController;
 use App\Http\Controllers\Api\StokMasukController;
 use App\Http\Controllers\Api\TokoController;
 use App\Http\Controllers\Api\TransaksiController;
+use App\Http\Controllers\Api\TutupKasController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -60,6 +63,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/transaksi', [TransaksiController::class, 'index']);
     Route::post('/transaksi', [TransaksiController::class, 'store']);
     Route::get('/transaksi/{transaksi}', [TransaksiController::class, 'show'])->whereNumber('transaksi');
+
+    // Beranda (pemilik & kasir); kasir hanya menghitung transaksinya sendiri
+    Route::get('/beranda', [BerandaController::class, 'index']);
+
+    // Tutup kas harian (pemilik & kasir)
+    Route::get('/tutup-kas/hari-ini', [TutupKasController::class, 'hariIni']);
+    Route::get('/tutup-kas', [TutupKasController::class, 'index']);
+    Route::post('/tutup-kas', [TutupKasController::class, 'store']);
 
     // Notifikasi (pop-up setelah transaksi)
     Route::get('/notifikasi', [NotifikasiController::class, 'index']);
@@ -106,6 +117,8 @@ Route::middleware(['auth:sanctum', 'peran:pemilik'])->group(function () {
     Route::post('/toko/logo', [ProfilTokoController::class, 'unggahLogo']);
     Route::delete('/toko/logo', [ProfilTokoController::class, 'hapusLogo']);
     Route::put('/toko/jam-operasional', [JamOperasionalController::class, 'update']);
+    Route::get('/toko/aturan', [AturanTokoController::class, 'show']);
+    Route::put('/toko/aturan', [AturanTokoController::class, 'update']);
     Route::get('/toko/pembayaran', [MetodePembayaranController::class, 'index']);
     Route::put('/toko/pembayaran', [MetodePembayaranController::class, 'update']);
     Route::post('/toko/qris', [MetodePembayaranController::class, 'pasangQris']);

@@ -44,9 +44,11 @@ class LaporanTest extends TestCase
 
     public function test_ekspor_csv_dan_xlsx(): void
     {
-        $csv = $this->get('/api/laporan/ekspor?format=csv')->assertOk();
+        $csv = $this->get('/api/laporan/ekspor?format=csv')->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
         $this->assertStringContainsString('No Transaksi', $csv->streamedContent());
-        $this->get('/api/laporan/ekspor')->assertOk();
+        $this->get('/api/laporan/ekspor')->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     public function test_impor_csv_melaporkan_baris_berhasil_dan_gagal(): void
@@ -62,6 +64,26 @@ class LaporanTest extends TestCase
             ->assertJsonPath('data.gagal', 2);
 
         $this->assertDatabaseHas('produk', ['nama_produk' => 'Produk Baru', 'stok' => 10]);
+    }
+
+    public function test_impor_harga_beli_per_kemasan(): void
+    {
+        $csv = "nama,kategori,harga_beli,harga_jual,stok,satuan,harga_beli_kemasan,isi_kemasan\n"
+            ."Air Dus,Sembako,,1500,48,kg,24000,24\n"
+            ."Tanpa Isi,Sembako,,1500,10,kg,24000,\n"
+            ."Isi Nol,Sembako,,1500,10,kg,24000,0\n"
+            ."Tanpa Harga,Sembako,,1500,10,kg,,\n";
+
+        $this->postJson('/api/produk/impor', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv)])
+            ->assertOk()
+            ->assertJsonPath('data.berhasil', 1)
+            ->assertJsonPath('data.produk_baru.0.harga_beli', 1000)
+            ->assertJsonPath('data.produk_baru.0.dari_kemasan', true)
+            ->assertJsonPath('data.baris_gagal.0.alasan', 'harga_beli_kemasan terisi tapi isi_kemasan kosong')
+            ->assertJsonPath('data.baris_gagal.1.alasan', 'isi_kemasan harus angka lebih dari 0 (0)')
+            ->assertJsonPath('data.baris_gagal.2.alasan', 'Harga beli kosong. Isi harga_beli, atau harga_beli_kemasan + isi_kemasan');
+
+        $this->assertDatabaseHas('produk', ['nama_produk' => 'Air Dus', 'harga_beli' => 1000]);
     }
 
     public function test_impor_menolak_kategori_tidak_dikenal_dan_nama_ganda(): void
@@ -86,16 +108,16 @@ class LaporanTest extends TestCase
     public function test_impor_menyimpan_dan_memvalidasi_tanggal_kedaluwarsa(): void
     {
         $nanti = today()->addDays(10);
-        $csv = "nama,kategori,harga_beli,harga_jual,stok,satuan,tgl_kedaluwarsa
-"
+        $csv = 'nama,kategori,harga_beli,harga_jual,stok,satuan,tgl_kedaluwarsa
+'
             ."Exp Iso,Sembako,1000,1500,10,kg,{$nanti->format('Y-m-d')}
 "
             ."Exp Lokal,Sembako,1000,1500,10,kg,{$nanti->format('d/m/Y')}
 "
-            ."Exp Lewat,Sembako,1000,1500,10,kg,2020-01-01
-"
-            ."Exp Ngawur,Sembako,1000,1500,10,kg,31/02/2030
-";
+            .'Exp Lewat,Sembako,1000,1500,10,kg,2020-01-01
+'
+            .'Exp Ngawur,Sembako,1000,1500,10,kg,31/02/2030
+';
 
         $this->postJson('/api/produk/impor', ['file' => UploadedFile::fake()->createWithContent('p.csv', $csv)])
             ->assertOk()
@@ -118,7 +140,9 @@ class LaporanTest extends TestCase
 
     public function test_template_impor_bisa_diunduh_lalu_diimpor_kembali(): void
     {
-        $csv = $this->get('/api/produk/impor/template?format=csv')->assertOk()->streamedContent();
+        $csv = $this->get('/api/produk/impor/template?format=csv')->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->streamedContent();
         $this->assertStringContainsString('stok_minimum', $csv);
 
         $this->postJson('/api/produk/impor', ['file' => UploadedFile::fake()->createWithContent('t.csv', $csv)])
@@ -126,7 +150,8 @@ class LaporanTest extends TestCase
             ->assertJsonPath('data.berhasil', 3);
 
         $this->get('/api/produk/impor/template?format=xlsx')->assertOk()
-            ->assertDownload('template_impor_produk.xlsx');
+            ->assertDownload('template_impor_produk.xlsx')
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     public function test_ringkasan_menyertakan_transaksi_terbaru(): void

@@ -4,6 +4,12 @@ namespace App\Support;
 
 class Format
 {
+    /** Jenis isi (Content-Type) untuk berkas unduhan CSV/Excel. */
+    public const MIME_BERKAS = [
+        'csv' => 'text/csv; charset=UTF-8',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
+
     /** 73500 → "73.500" */
     public static function rupiah(float|int|string $nilai): string
     {

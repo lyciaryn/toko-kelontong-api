@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,6 +31,19 @@ class TutupKas extends Model
             'kas_seharusnya' => 'decimal:2',
             'selisih' => 'decimal:2',
         ];
+    }
+
+    /** Tambah kolom jumlah_transaksi: transaksi selesai pada tanggal tutup kas itu. */
+    #[Scope]
+    protected function denganJumlahTransaksi(Builder $query): void
+    {
+        $query->select('tutup_kas.*')->selectSub(
+            Transaksi::query()
+                ->selectRaw('COUNT(*)')
+                ->where('status', 'selesai')
+                ->whereRaw('DATE(transaksi.waktu) = DATE(tutup_kas.tanggal)'),
+            'jumlah_transaksi',
+        );
     }
 
     public function pengguna(): BelongsTo

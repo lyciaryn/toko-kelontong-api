@@ -95,18 +95,24 @@ class SatuanController extends Controller
             new OA\Response(ref: '#/components/responses/TidakLogin', response: 401),
             new OA\Response(ref: '#/components/responses/BukanPemilik', response: 403),
             new OA\Response(ref: '#/components/responses/TidakDitemukan', response: 404),
-            new OA\Response(response: 409, description: 'Satuan masih dipakai produk', content: new OA\JsonContent(properties: [
+            new OA\Response(response: 409, description: 'Satuan masih dipakai produk aktif atau tercatat pada produk yang sudah dihapus', content: new OA\JsonContent(properties: [
                 new OA\Property(property: 'message', type: 'string', example: 'Kilogram masih dipakai 5 produk. Pindahkan produknya ke satuan lain dulu.'),
             ])),
         ],
     )]
     public function destroy(Satuan $satuan): JsonResponse
     {
-        $dipakai = $satuan->produk()->withTrashed()->count();
+        $dipakai = $satuan->produk()->count();
 
         if ($dipakai > 0) {
             return response()->json([
                 'message' => "{$satuan->nama_satuan} masih dipakai {$dipakai} produk. Pindahkan produknya ke satuan lain dulu.",
+            ], 409);
+        }
+
+        if ($satuan->produk()->onlyTrashed()->exists()) {
+            return response()->json([
+                'message' => "{$satuan->nama_satuan} masih tercatat pada riwayat produk yang sudah dihapus.",
             ], 409);
         }
 

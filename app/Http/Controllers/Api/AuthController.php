@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
+use App\Models\PengaturanToko;
 use App\Models\Pengguna;
+use App\Services\NotifikasiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +18,9 @@ class AuthController extends Controller
     private const BATAS_GAGAL_LOGIN = 5;
 
     private const LAMA_KUNCI_MENIT = 15;
+
+    /** Setelah sekian kali salah password, pemilik sudah diberi tahu walau akun belum terkunci. */
+    private const PERINGATAN_GAGAL_LOGIN = 3;
 
     #[OA\Post(
         path: '/api/auth/register',
@@ -31,6 +36,7 @@ class AuthController extends Controller
                     new OA\Property(property: 'nama', type: 'string', maxLength: 100, example: 'Budi Santoso'),
                     new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 150, example: 'budi@toko.test'),
                     new OA\Property(property: 'no_hp', type: 'string', maxLength: 20, nullable: true, example: '081234567890'),
+                    new OA\Property(property: 'nama_toko', type: 'string', maxLength: 100, nullable: true, example: 'Toko Berkah Sari', description: 'Nama toko baru. Dipakai hanya kalau toko belum ada.'),
                     new OA\Property(property: 'password', type: 'string', format: 'password', minLength: 8, example: 'rahasia123'),
                     new OA\Property(property: 'password_confirmation', type: 'string', format: 'password', example: 'rahasia123'),
                 ],
@@ -61,6 +67,12 @@ class AuthController extends Controller
             'status' => 'aktif',
             'preferensi_notifikasi' => Pengguna::PREF_NOTIF_DEFAULT,
         ]);
+
+        // Satu aplikasi = satu toko. Toko baru dibuat dari registrasi pertama; alamat dan
+        // WhatsApp dilengkapi pemilik nanti di Pengaturan > Profil toko.
+        if (filled($data['nama_toko'] ?? null) && ! PengaturanToko::exists()) {
+            PengaturanToko::create(['nama_toko' => $data['nama_toko'], 'alamat' => '', 'no_whatsapp' => '']);
+        }
 
         $token = $user->createToken('aplikasi-mobile')->plainTextToken;
 
@@ -132,10 +144,12 @@ class AuthController extends Controller
         if (! $pengguna || ! Hash::check($data['password'], $pengguna->password_hash)) {
             if ($pengguna) {
                 $gagal = $pengguna->gagal_login + 1;
+                $terkunci = $gagal >= self::BATAS_GAGAL_LOGIN;
                 $pengguna->update([
-                    'gagal_login' => $gagal >= self::BATAS_GAGAL_LOGIN ? 0 : $gagal,
-                    'terkunci_sampai' => $gagal >= self::BATAS_GAGAL_LOGIN ? now()->addMinutes(self::LAMA_KUNCI_MENIT) : null,
+                    'gagal_login' => $terkunci ? 0 : $gagal,
+                    'terkunci_sampai' => $terkunci ? now()->addMinutes(self::LAMA_KUNCI_MENIT) : null,
                 ]);
+                $this->kabariPemilik($pengguna, $gagal, $terkunci);
             }
 
             return response()->json(['message' => 'Email atau password salah.'], 401);
@@ -220,5 +234,20 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Berhasil Log Out.',
         ]);
+    }
+
+    /** Notifikasi "Keamanan akun" ke pemilik: saat 3 kali salah password dan saat akun terkunci. */
+    private function kabariPemilik(Pengguna $akun, int $gagal, bool $terkunci): void
+    {
+        $nama = explode(' ', $akun->nama)[0];
+        if ($terkunci) {
+            app(NotifikasiService::class)->kirim('keamanan', "Akun {$nama} terkunci ".self::LAMA_KUNCI_MENIT.' menit',
+                self::BATAS_GAGAL_LOGIN." kali salah password ke {$akun->email}. Terbuka lagi pukul {$akun->terkunci_sampai->format('H.i')}, atau reset password-nya sekarang.",
+                'pemilik');
+        } elseif ($gagal === self::PERINGATAN_GAGAL_LOGIN) {
+            app(NotifikasiService::class)->kirim('keamanan', self::PERINGATAN_GAGAL_LOGIN.' kali gagal masuk',
+                "Ada {$gagal} percobaan masuk gagal ke akun {$akun->email}. Jika bukan pemilik akun, reset password-nya.",
+                'pemilik');
+        }
     }
 }

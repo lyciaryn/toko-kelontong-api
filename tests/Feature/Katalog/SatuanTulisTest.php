@@ -76,4 +76,36 @@ class SatuanTulisTest extends TestCase
 
         $this->assertDatabaseHas('satuan', ['id_satuan' => $satuan->id_satuan]);
     }
+
+    public function test_pesan_hapus_hanya_menghitung_produk_aktif(): void
+    {
+        $satuan = Satuan::factory()->create(['nama_satuan' => 'Karung']);
+        Produk::factory()->count(2)->create(['id_satuan' => $satuan->id_satuan]);
+        Produk::factory()->create(['id_satuan' => $satuan->id_satuan])->delete();
+
+        $this->pemilik()->deleteJson("/api/satuan/{$satuan->id_satuan}")
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'Karung masih dipakai 2 produk. Pindahkan produknya ke satuan lain dulu.');
+    }
+
+    public function test_hapus_ditolak_bila_hanya_dipakai_produk_terhapus(): void
+    {
+        $satuan = Satuan::factory()->create(['nama_satuan' => 'Karung']);
+        Produk::factory()->create(['id_satuan' => $satuan->id_satuan])->delete();
+
+        $this->pemilik()->deleteJson("/api/satuan/{$satuan->id_satuan}")
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'Karung masih tercatat pada riwayat produk yang sudah dihapus.');
+
+        $this->assertDatabaseHas('satuan', ['id_satuan' => $satuan->id_satuan]);
+    }
+
+    public function test_pesan_hapus_satuan_kosong(): void
+    {
+        $satuan = Satuan::factory()->create();
+
+        $this->pemilik()->deleteJson("/api/satuan/{$satuan->id_satuan}")
+            ->assertOk()
+            ->assertJsonPath('message', 'Satuan dihapus.');
+    }
 }
