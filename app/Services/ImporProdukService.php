@@ -92,7 +92,13 @@ class ImporProdukService
 
     private function bacaBaris(string $path): array
     {
-        $isi = IOFactory::load($path)->getActiveSheet()->toArray(null, true, false, false);
+        try {
+            $isi = IOFactory::load($path)->getActiveSheet()->toArray(null, true, false, false);
+        } catch (\Throwable) {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas tidak dapat dibaca. Pastikan format Excel atau CSV tidak rusak.',
+            ]);
+        }
         $header = array_map(function ($h) {
             $kunci = trim(preg_replace('/[^a-z0-9]+/', '_', strtolower((string) $h)), '_');
 
